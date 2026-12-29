@@ -101,11 +101,10 @@ let stars=Array.from({length:65},()=>({
 const sizes=[
  {r:43,points:10},
  {r:27,points:20},
- {r:16,points:35},
- {r:9,points:50}
+ {r:16,points:35}
 ];
 
-const colors=["#ff6b9c","#ffd166","#7cf29a","#a78bfa"];
+const colors=["#ff6b9c","#ffd166","#7cf29a"];
 
 function startGame(count){
  playerCount=count;
@@ -122,7 +121,7 @@ function startGame(count){
  if(count===2)players.push(makePlayer(2,W/2+100));
 
  // İlk balonlar
- for(let i=0;i<3;i++)spawnBubble();
+ spawnBubble();
 
  $("menu").style.display="none";
  updateHUD();
@@ -138,7 +137,6 @@ function makePlayer(id,x){
  };
 }
 
-// Her boyutta balon oluşturma
 function createBubble(x,y,size,vx,vy){
  let s=sizes[size];
  bubbles.push({
@@ -150,26 +148,23 @@ function createBubble(x,y,size,vx,vy){
  });
 }
 
-// Yukarıdan yeni balon yağdırma
 function spawnBubble(){
- let size=0;
  let x=55+Math.random()*(W-110);
-
  createBubble(
-  x,
-  -45,
-  size,
+  x,-45,0,
   Math.random()<0.5?1:-1,
   0.5+Math.random()*0.35
  );
 }
 
-// Patlayan balon ikiye bölünür
+// En fazla iki kez bölünme
 function splitBubble(b){
  score+=sizes[b.size].points;
  burst(b.x,b.y,b.color,10);
 
- if(b.size<sizes.length-1){
+ // Büyük -> orta -> küçük
+ // Küçük balon üçüncü vuruşta yok olur.
+ if(b.size<2){
   createBubble(b.x-10,b.y,b.size+1,-1,0.5);
   createBubble(b.x+10,b.y,b.size+1,1,0.5);
  }
@@ -213,25 +208,21 @@ function update(dt){
   }
  });
 
- // Sürekli yukarıdan balon yağdır
- spawnTimer+=step;
- let spawnInterval=Math.max(65,115-level*3);
+ // Her 3 saniyede bir yeni balon
+ spawnTimer+=dt;
 
- if(spawnTimer>=spawnInterval){
-  spawnTimer=0;
+ if(spawnTimer>=3000){
+  spawnTimer-=3000;
   spawnBubble();
  }
 
- // Balonların hareketi ve çarpışmaları
+ // Balonlar
  for(let i=bubbles.length-1;i>=0;i--){
   let b=bubbles[i];
 
   b.x+=b.vx*step;
-
-  // Balonlar yavaşça aşağı iner
   b.y+=b.fallSpeed*step;
-  
-  // Yatay hareket
+
   if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)}
   if(b.x+b.r>W){b.x=W-b.r;b.vx=-Math.abs(b.vx)}
 
@@ -244,7 +235,7 @@ function update(dt){
    }
   }
 
-  // Yere düşerse kaybolur ve sadece bir kere puan eksilir
+  // Yere düşerse kaybolur ve bir kez -50 puan
   if(b.y+b.r>=H-7){
    bubbles.splice(i,1);
    score-=50;
@@ -292,9 +283,8 @@ function update(dt){
  }
 
  // Bölüm sistemi
- levelTimer+=step;
-
- if(levelTimer>1800){
+ levelTimer+=dt;
+ if(levelTimer>=18000){
   level++;
   levelTimer=0;
  }
@@ -328,7 +318,6 @@ function updateHUD(){
 function draw(){
  ctx.clearRect(0,0,W,H);
 
- // Arka plan
  stars.forEach(s=>{
   ctx.fillStyle="#ffffff55";
   ctx.beginPath();
@@ -336,7 +325,6 @@ function draw(){
   ctx.fill();
  });
 
- // Zemin
  ctx.fillStyle="#46528c";
  ctx.fillRect(0,H-7,W,7);
 
@@ -399,7 +387,7 @@ function draw(){
   ctx.restore();
  });
 
- // Patlama parçacıkları
+ // Parçacıklar
  particles.forEach(p=>{
   ctx.globalAlpha=Math.max(0,p.life/40);
   ctx.fillStyle=p.color;
