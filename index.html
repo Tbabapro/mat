@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bubble Trouble</title>
+<title>Baloncuk Belası</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -13,24 +13,17 @@ body{
  display:flex;justify-content:center;align-items:center;
  min-height:100vh;overflow:hidden;
 }
-#game{
- width:min(100vw,950px);
- padding:12px;
-}
+#game{width:min(100vw,950px);padding:12px}
 h1{
- text-align:center;margin:4px;
- color:#65f3ff;font-size:30px;
- text-shadow:0 0 15px #00d9ff;
+ text-align:center;margin:4px;color:#65f3ff;
+ font-size:30px;text-shadow:0 0 15px #00d9ff;
 }
 #hud{
  display:flex;justify-content:space-around;
  gap:8px;flex-wrap:wrap;margin:10px 0;
  font-weight:bold;font-size:17px;
 }
-.stat{
- background:#242c50;padding:9px 14px;
- border-radius:12px;
-}
+.stat{background:#242c50;padding:9px 14px;border-radius:12px}
 canvas{
  width:100%;height:auto;display:block;
  background:linear-gradient(#17234a,#292052);
@@ -40,14 +33,12 @@ canvas{
 }
 #menu{
  position:fixed;inset:0;background:#090e22ee;
- display:flex;align-items:center;justify-content:center;
- z-index:5;
+ display:flex;align-items:center;justify-content:center;z-index:5;
 }
 .panel{
  background:#20294c;border:2px solid #6476ff;
- padding:28px;border-radius:22px;
- text-align:center;width:min(90%,400px);
- box-shadow:0 0 35px #4955b5;
+ padding:28px;border-radius:22px;text-align:center;
+ width:min(90%,400px);box-shadow:0 0 35px #4955b5;
 }
 button{
  border:0;border-radius:12px;padding:13px 20px;
@@ -55,21 +46,15 @@ button{
  font-weight:bold;font-size:17px;cursor:pointer;
 }
 button:hover{filter:brightness(1.15)}
-#controls{
- display:flex;justify-content:space-between;
- margin-top:10px;gap:10px;
-}
-.control{
- flex:1;background:#343d70;color:white;
- font-size:20px;touch-action:none;
-}
+#controls{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
+.control{flex:1;background:#343d70;color:white;font-size:20px;touch-action:none}
 small{color:#c5cbea;line-height:1.7}
 </style>
 </head>
 <body>
 
 <div id="game">
-<h1>🫧 BUBBLE TROUBLE</h1>
+<h1>🫧 BALONCUK BELASI</h1>
 <div id="hud">
  <div class="stat">⭐ Puan: <span id="score">0</span></div>
  <div class="stat">❤️ Can: <span id="lives">3</span></div>
@@ -86,16 +71,16 @@ small{color:#c5cbea;line-height:1.7}
 
 <div id="menu">
  <div class="panel">
-  <h1>🫧 BUBBLE TROUBLE</h1>
+  <h1>🫧 BALONCUK BELASI</h1>
   <p>Baloncukları patlat, bölümleri geç!</p>
   <button onclick="startGame(1)">1 OYUNCU</button>
   <button onclick="startGame(2)">2 OYUNCU</button>
   <p><small>
   1. Oyuncu: A-D hareket, SPACE ateş<br>
   2. Oyuncu: ← → hareket, ENTER ateş<br><br>
-  🔴 Kırmızı tehlikeli balonlara dikkat!<br>
-  Yere düşerse puan kaybedersin.<br>
-  Kafana düşerse can kaybedersin.
+  🔴 Kırmızı balonlara dikkat!<br>
+  Yere düşerse -50 puan.<br>
+  Kafana düşerse 1 can gider.
   </small></p>
  </div>
 </div>
@@ -109,6 +94,7 @@ const $=id=>document.getElementById(id);
 let players=[],bubbles=[],shots=[],hazards=[],particles=[];
 let score=0,level=1,playing=false,playerCount=1;
 let keys={},lastTime=0,hazardTimer=0,levelTimer=0;
+
 let stars=Array.from({length:65},()=>({
  x:Math.random()*W,y:Math.random()*H,
  r:Math.random()*2+0.5
@@ -126,10 +112,10 @@ function startGame(count){
  score=0;level=1;playing=true;
  bubbles=[];shots=[];hazards=[];particles=[];
  hazardTimer=0;levelTimer=0;
- players=[
-  makePlayer(1, count===1?W/2:W/2-100),
- ];
+
+ players=[makePlayer(1,count===1?W/2:W/2-100)];
  if(count===2)players.push(makePlayer(2,W/2+100));
+
  makeLevel();
  $("menu").style.display="none";
  updateHUD();
@@ -189,14 +175,17 @@ function burst(x,y,color,n){
  }
 }
 
+// KIRMIZI TEHLİKELİ BALON OLUŞTURMA
 function spawnHazard(){
  hazards.push({
   x:35+Math.random()*(W-70),
   y:-30,
   r:20,
-  vy:0.75+Math.random()*0.55+level*.04,
-  wobble:Math.random()*6,
-  hit:false
+
+  // ÖNCEKİ HIZIN TAM YARISI
+  vy:(0.75+Math.random()*0.55+level*.04)/2,
+
+  wobble:Math.random()*6
  });
 }
 
@@ -205,6 +194,8 @@ function update(dt){
 
  // Oyuncular
  players.forEach(p=>{
+  if(p.lives<=0)return;
+
   if(p.invincible>0)p.invincible-=step;
   if(p.cooldown>0)p.cooldown-=step;
 
@@ -232,12 +223,12 @@ function update(dt){
   if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)}
   if(b.x+b.r>W){b.x=W-b.r;b.vx=-Math.abs(b.vx)}
   if(b.y+b.r>H-5){
-   b.y=H-5-b.r;b.vy=-Math.abs(b.vy)*.88;
+   b.y=H-5-b.r;
+   b.vy=-Math.abs(b.vy)*.88;
   }
 
-  // Oyuncuya çarpma
   players.forEach(p=>{
-   if(p.invincible<=0&&
+   if(p.lives>0&&p.invincible<=0&&
     Math.abs(b.x-p.x)<b.r+13&&
     Math.abs(b.y-(p.y-10))<b.r+17){
      loseLife(p);
@@ -249,6 +240,7 @@ function update(dt){
  for(let i=shots.length-1;i>=0;i--){
   let s=shots[i];
   s.y-=12*step;
+
   if(s.y<0){shots.splice(i,1);continue}
 
   let hit=false;
@@ -258,7 +250,8 @@ function update(dt){
       s.y<b.y+b.r&&s.y>b.y-b.r){
     bubbles.splice(j,1);
     splitBubble(b);
-    hit=true;break;
+    hit=true;
+    break;
    }
   }
   if(hit)shots.splice(i,1);
@@ -267,6 +260,7 @@ function update(dt){
  // TEHLİKELİ BALONLAR
  hazardTimer+=step;
  let spawnInterval=Math.max(85,190-level*7);
+
  if(hazardTimer>spawnInterval){
   hazardTimer=0;
   spawnHazard();
@@ -274,16 +268,21 @@ function update(dt){
 
  for(let i=hazards.length-1;i>=0;i--){
   let h=hazards[i];
+
+  // Yavaşça aşağı iner
   h.y+=h.vy*step;
   h.wobble+=.05*step;
   h.x+=Math.sin(h.wobble)*.45*step;
 
-  // Tehlikeli balona ateş değerse yok et
+  // Ateşle patlatma
   let destroyed=false;
+
   for(let j=shots.length-1;j>=0;j--){
    let s=shots[j];
+
    if(Math.abs(s.x-h.x)<h.r+5&&
       s.y<h.y+h.r&&s.y>h.y-h.r){
+
     shots.splice(j,1);
     hazards.splice(i,1);
     score+=25;
@@ -292,13 +291,15 @@ function update(dt){
     break;
    }
   }
+
   if(destroyed)continue;
 
-  // Oyuncunun kafasına düşerse can gider
+  // Oyuncunun kafasına çarparsa can kaybı
   for(let p of players){
-   if(p.invincible<=0&&
+   if(p.lives>0&&p.invincible<=0&&
       Math.abs(h.x-p.x)<h.r+13&&
       Math.abs(h.y-(p.y-12))<h.r+15){
+
     hazards.splice(i,1);
     loseLife(p);
     burst(h.x,h.y,"#ff3333",12);
@@ -306,22 +307,24 @@ function update(dt){
     break;
    }
   }
+
   if(destroyed)continue;
 
-  // Yere düşerse eksi puan
+  // YERE DÜŞERSE: KAYBOLUR VE SADECE BİR KEZ -50 PUAN
   if(h.y+h.r>=H-5){
    hazards.splice(i,1);
-   score=Math.max(0,score-50);
+   score-=50;
    burst(h.x,H-8,"#ff4242",12);
-   showPenalty();
   }
  }
 
  // Parçacıklar
  for(let i=particles.length-1;i>=0;i--){
   let p=particles[i];
-  p.x+=p.vx*step;p.y+=p.vy*step;
-  p.vy+=.08*step;p.life-=step;
+  p.x+=p.vx*step;
+  p.y+=p.vy*step;
+  p.vy+=.08*step;
+  p.life-=step;
   if(p.life<=0)particles.splice(i,1);
  }
 
@@ -335,25 +338,24 @@ function update(dt){
    updateHUD();
   }
  }
+
  updateHUD();
 }
 
 function loseLife(p){
- if(p.invincible>0)return;
+ if(p.invincible>0||p.lives<=0)return;
+
  p.lives--;
  p.invincible=100;
  burst(p.x,p.y,"#ffffff",15);
+
  if(p.lives<=0){
   if(playerCount===2&&players.some(x=>x.lives>0)){
-   // Diğer oyuncu devam edebilir
+   // Diğer oyuncu devam eder.
   }else{
    endGame();
   }
  }
-}
-
-function showPenalty(){
- // Puan düşüşü HUD'da hemen görünür.
 }
 
 function updateHUD(){
@@ -369,7 +371,9 @@ function draw(){
  // Arka plan yıldızları
  stars.forEach(s=>{
   ctx.fillStyle="#ffffff55";
-  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
  });
 
  // Zemin
@@ -378,33 +382,44 @@ function draw(){
 
  // Normal balonlar
  bubbles.forEach(b=>{
-  ctx.save();
   let g=ctx.createRadialGradient(
    b.x-b.r*.35,b.y-b.r*.4,2,b.x,b.y,b.r
   );
   g.addColorStop(0,"#ffffff");
   g.addColorStop(.25,b.color);
   g.addColorStop(1,"#282b7a");
+
   ctx.fillStyle=g;
-  ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#ffffff99";ctx.lineWidth=2;ctx.stroke();
-  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle="#ffffff99";
+  ctx.lineWidth=2;
+  ctx.stroke();
  });
 
- // Tehlikeli kırmızı balonlar
+ // Kırmızı tehlikeli balonlar
  hazards.forEach(h=>{
   ctx.save();
   ctx.shadowColor="#ff2020";
   ctx.shadowBlur=18;
+
   let g=ctx.createRadialGradient(
    h.x-7,h.y-8,2,h.x,h.y,h.r
   );
   g.addColorStop(0,"#ffaaaa");
   g.addColorStop(.45,"#ff3030");
   g.addColorStop(1,"#710000");
+
   ctx.fillStyle=g;
-  ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#ffb1b1";ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(h.x,h.y,h.r,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="#ffb1b1";
+  ctx.lineWidth=2;
+  ctx.stroke();
+
   ctx.shadowBlur=0;
   ctx.fillStyle="white";
   ctx.font="bold 22px Arial";
@@ -433,13 +448,19 @@ function draw(){
 
   ctx.save();
   ctx.fillStyle=p.color;
-  ctx.shadowColor=p.color;ctx.shadowBlur=14;
+  ctx.shadowColor=p.color;
+  ctx.shadowBlur=14;
+
   ctx.fillRect(p.x-13,p.y-25,26,28);
-  ctx.beginPath();ctx.arc(p.x,p.y-29,12,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.x,p.y-29,12,0,Math.PI*2);
+  ctx.fill();
+
   ctx.shadowBlur=0;
   ctx.fillStyle="#172044";
   ctx.fillRect(p.x-8,p.y-32,5,5);
   ctx.fillRect(p.x+3,p.y-32,5,5);
+
   ctx.fillStyle="#fff";
   ctx.font="bold 12px Arial";
   ctx.textAlign="center";
@@ -451,17 +472,22 @@ function draw(){
  particles.forEach(p=>{
   ctx.globalAlpha=Math.max(0,p.life/40);
   ctx.fillStyle=p.color;
-  ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,3,0,Math.PI*2);
+  ctx.fill();
  });
  ctx.globalAlpha=1;
 }
 
 function loop(now){
  if(!playing)return;
+
  let dt=now-lastTime;
  lastTime=now;
+
  update(dt);
  draw();
+
  if(playing)requestAnimationFrame(loop);
 }
 
@@ -483,19 +509,24 @@ window.addEventListener("keydown",e=>{
  if(["Space","ArrowLeft","ArrowRight","Enter"].includes(e.code))
   e.preventDefault();
 });
+
 window.addEventListener("keyup",e=>keys[e.code]=false);
 window.addEventListener("blur",()=>keys={});
 
 // Mobil butonlar
 function holdButton(id,key){
  let el=$(id);
+
  el.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
+  e.preventDefault();
+  keys[key]=true;
  });
+
  ["pointerup","pointerleave","pointercancel"].forEach(event=>{
   el.addEventListener(event,()=>keys[key]=false);
  });
 }
+
 holdButton("left","KeyA");
 holdButton("right","KeyD");
 holdButton("shoot","Space");
