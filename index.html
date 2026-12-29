@@ -4,476 +4,238 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHAOS BOX</title>
+<title>TERS KÖŞE</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#090b18;color:white;
- font-family:Arial,sans-serif;text-align:center;
- overflow:hidden
+ margin:0;background:#0c1020;color:white;
+ font-family:Arial;text-align:center
 }
-header{padding:12px}
-h1{margin:5px;color:#a78bfa;font-size:32px}
-#info{color:#aaa;font-size:13px}
-canvas{
- display:block;width:min(96vw,900px);
- height:auto;max-height:65vh;
- margin:auto;border:2px solid #5141a5;
- border-radius:14px;background:#11152a
+h1{color:#a78bfa;margin:16px}
+#hud{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+#arena{
+ width:min(94vw,700px);height:430px;
+ background:#171d35;border:3px solid #7655ed;
+ border-radius:18px;margin:12px auto;
+ position:relative;overflow:hidden;
+ touch-action:manipulation;
 }
-.panel{
- position:absolute;inset:0;background:#090b18ed;
- display:flex;align-items:center;justify-content:center;
- padding:20px
+#target{
+ position:absolute;width:65px;height:65px;
+ border-radius:18px;background:#ffe45e;
+ color:#171d35;font-size:30px;
+ display:grid;place-items:center;
+ cursor:pointer;box-shadow:0 0 25px #ffe45e;
+}
+#target.fake{background:#ff536b;box-shadow:0 0 25px #ff536b}
+#target.good{background:#55e6a5;box-shadow:0 0 25px #55e6a5}
+#panel{
+ position:fixed;inset:0;background:#090b18ed;
+ display:grid;place-items:center;padding:20px
 }
 .box{
- width:min(420px,95vw);background:#171a31;
- border:1px solid #5141a5;border-radius:20px;padding:25px
+ background:#171d35;border:2px solid #7655ed;
+ border-radius:20px;padding:25px;width:min(400px,95vw)
 }
 button{
  background:#7956ed;color:white;border:0;
- padding:14px 22px;border-radius:10px;
- font-size:16px;font-weight:bold;cursor:pointer;margin:6px
+ border-radius:10px;padding:14px 22px;
+ font-weight:bold;font-size:16px;margin:6px;cursor:pointer
 }
-button:hover{background:#9478ff}
-#hud{display:flex;justify-content:center;gap:25px;padding:9px;flex-wrap:wrap}
-.stat{font-weight:bold;color:#ddd}
-#message{height:25px;color:#ffd166;font-weight:bold}
-#controls{font-size:12px;color:#aaa;padding:8px}
-.hidden{display:none!important}
+button:active{transform:scale(.96)}
+#mission{color:#ffe45e;font-size:21px;font-weight:bold}
+#status{color:#aaa;min-height:25px}
+#arena.reverse{transform:rotate(180deg)}
 </style>
 </head>
 <body>
 
-<header>
-<h1>🎲 CHAOS BOX</h1>
-<div id="info">HER TURDA FARKLI BİR KAOS!</div>
-</header>
-
+<h1>🤯 TERS KÖŞE</h1>
 <div id="hud">
- <div class="stat" id="p1score">🔵 Oyuncu 1: 0</div>
- <div class="stat" id="time">⏱ 45</div>
- <div class="stat" id="p2score">🔴 Oyuncu 2: 0</div>
+ <b id="score">⭐ 0</b>
+ <b id="timer">⏱ 30</b>
+ <b id="round">TUR 1</b>
 </div>
 
-<div id="message">Hazır mısın?</div>
-<canvas id="game" width="900" height="560"></canvas>
-<div id="controls">
- Oyuncu 1: WASD | Oyuncu 2: Yön tuşları | Telefonda ekrana dokunarak hareket
+<div id="mission">Başlamaya hazır mısın?</div>
+<div id="status">Sürpriz kurallara dikkat et!</div>
+<div id="arena">
+ <div id="target">⭐</div>
 </div>
 
-<div class="panel" id="menu">
+<div id="panel">
  <div class="box">
-  <h1>CHAOS BOX 🎲</h1>
-  <p>Her şey rastgele! Bakalım kaç puan toplayabileceksin?</p>
-  <p>🔵 Tek kişilik veya 🔴 iki kişilik</p>
+  <h1>TERS KÖŞE 🎲</h1>
+  <p>Hedeflere dokun ama sahte hedeflere kanma!</p>
+  <p>Her tur yeni bir kural!</p>
   <button onclick="start(1)">1 OYUNCU</button>
   <button onclick="start(2)">2 OYUNCU</button>
-  <p style="color:#aaa;font-size:12px">Rastgele harita • Bonuslar • Engeller • Sürprizler</p>
- </div>
-</div>
-
-<div class="panel hidden" id="end">
- <div class="box">
-  <h1 id="endtitle">OYUN BİTTİ!</h1>
-  <h2 id="result"></h2>
-  <p id="details"></p>
-  <button onclick="start(players)">TEKRAR OYNA</button>
-  <button onclick="showMenu()">MENÜ</button>
  </div>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const W=900,H=560;
+const arena=document.getElementById("arena");
+const target=document.getElementById("target");
+const mission=document.getElementById("mission");
+const statusText=document.getElementById("status");
+const panel=document.getElementById("panel");
 
-let players=1,active=false;
-let keys={};
-let p=[],coins=[],hazards=[],particles=[];
-let time=45,last=0,spawn=0,eventTime=0;
-let mode="",modeGoal=10;
-let message="";
-let touch={};
-let round=0;
+let players=1,score=[0,0],turn=1;
+let time=30,active=false,mode=0;
+let timer,roundTimer,roundLength=8;
+let fake=false,required="⭐",reverse=false;
+let playerTurn=0;
+let lastPlayer=0;
 
 const modes=[
- {name:"ALTIN AVI",desc:"Altınları topla!",goal:10},
- {name:"KAOS ZAMANI",desc:"Bonusları topla ve engellerden kaç!",goal:12},
- {name:"HIZLI TOPLA",desc:"İlk 8 altına ulaş!",goal:8}
+ {name:"NORMAL MOD",desc:"Sarı yıldızlara dokun!",emoji:"⭐"},
+ {name:"TERS KÖŞE",desc:"YEŞİL hedefleri bul!",emoji:"🟢"},
+ {name:"SAHTE HEDEFLER",desc:"Kırmızı hedeflere dokunma!",emoji:"⭐"},
+ {name:"HIZ MODU",desc:"Hedefler çok hızlı yer değiştiriyor!",emoji:"⚡"},
+ {name:"TERS EKRAN",desc:"Ekran ters döndü!",emoji:"🔄"},
+ {name:"BONUS MODU",desc:"Bonus hedefleri yakala!",emoji:"💎"},
+ {name:"YASAK MOD",desc:"Sarı hedeflere dokunma!",emoji:"🚫"}
 ];
 
-function random(min,max){
- return Math.random()*(max-min)+min;
+function random(n){return Math.floor(Math.random()*n)}
+
+function chooseMode(){
+ mode=random(modes.length);
+ const m=modes[mode];
+ mission.textContent=m.name;
+ statusText.textContent=m.desc;
+ reverse=mode===4;
+ arena.classList.toggle("reverse",reverse);
 }
 
-function pick(arr){
- return arr[Math.floor(Math.random()*arr.length)];
+function position(){
+ let maxX=arena.clientWidth-70;
+ let maxY=arena.clientHeight-70;
+ target.style.left=random(maxX)+"px";
+ target.style.top=random(maxY)+"px";
 }
 
-function showMenu(){
- active=false;
- document.getElementById("menu").classList.remove("hidden");
- document.getElementById("end").classList.add("hidden");
+function newTarget(){
+ fake=Math.random()<.28;
+ target.className="";
+ target.textContent="⭐";
+
+ if(mode===1)target.classList.add("good");
+ if(mode===5){
+  target.textContent="💎";
+  target.classList.add("good");
+ }
+ if(fake){
+  target.textContent="💀";
+  target.classList.add("fake");
+ }
+ position();
 }
 
-function start(count){
- players=count;
+function start(n){
+ players=n;
+ score=[0,0];
+ turn=1;
+ time=30;
  active=true;
- round++;
- time=45;
- spawn=0;
- eventTime=0;
- coins=[];
- hazards=[];
- particles=[];
- touch={};
+ playerTurn=0;
 
- mode=pick(modes);
- modeGoal=mode.goal;
+ panel.style.display="none";
+ arena.classList.remove("reverse");
 
- p=[
-  {x:players===1?450:260,y:280,r:16,color:"#48a9ff",
-   score:0,life:3,speed:4.2,dx:0,dy:0,alive:true},
- ];
-
- if(players===2){
-  p.push({x:640,y:280,r:16,color:"#ff536b",
-   score:0,life:3,speed:4.2,dx:0,dy:0,alive:true});
- }
-
- for(let i=0;i<7;i++)makeCoin();
- for(let i=0;i<4;i++)makeHazard();
-
- document.getElementById("menu").classList.add("hidden");
- document.getElementById("end").classList.add("hidden");
- document.getElementById("info").textContent=
-  mode.name+" • "+mode.desc;
-
- document.getElementById("message").textContent=
-  "🎲 "+mode.name+" başladı!";
-
- last=performance.now();
- requestAnimationFrame(loop);
-}
-
-function makeCoin(){
- coins.push({
-  x:random(35,W-35),
-  y:random(35,H-35),
-  r:random(9,13),
-  type:Math.random()<.16?"bonus":"normal",
-  spin:random(0,6)
- });
-}
-
-function makeHazard(){
- let size=random(17,29);
- hazards.push({
-  x:random(size,W-size),
-  y:random(size,H-size),
-  r:size,
-  dx:random(-2.5,2.5),
-  dy:random(-2.5,2.5),
-  color:pick(["#f05252","#a855f7","#f97316"])
- });
-}
-
-function update(dt){
- if(!active)return;
-
- time-=dt;
- spawn+=dt;
- eventTime+=dt;
-
- if(time<=0){
-  finish();
-  return;
- }
-
- if(spawn>1.5){
-  spawn=0;
-  if(coins.length<12)makeCoin();
-  if(hazards.length<8)makeHazard();
- }
-
- if(eventTime>8){
-  eventTime=0;
-  let event=pick(["speed","storm","gift"]);
-  if(event==="speed"){
-   p.forEach(v=>v.speed=7);
-   message="⚡ HIZ PATLAMASI!";
-   setTimeout(()=>p.forEach(v=>v.speed=4.2),2200);
-  }else if(event==="storm"){
-   for(let i=0;i<4;i++)makeHazard();
-   message="☄️ METEOR YAĞMURU!";
-  }else{
-   for(let i=0;i<3;i++)makeCoin();
-   message="🎁 BONUS YAĞMURU!";
-  }
-  document.getElementById("message").textContent=message;
- }
-
- p.forEach((v,i)=>{
-  if(!v.alive)return;
-
-  let dx=0,dy=0;
-
-  if(i===0){
-   if(keys["w"])dy--;
-   if(keys["s"])dy++;
-   if(keys["a"])dx--;
-   if(keys["d"])dx++;
-  }else{
-   if(keys["ArrowUp"])dy--;
-   if(keys["ArrowDown"])dy++;
-   if(keys["ArrowLeft"])dx--;
-   if(keys["ArrowRight"])dx++;
-  }
-
-  if(touch[i]){
-   dx=touch[i].x;
-   dy=touch[i].y;
-  }
-
-  let len=Math.hypot(dx,dy);
-  if(len>0){dx/=len;dy/=len;}
-
-  v.x+=dx*v.speed;
-  v.y+=dy*v.speed;
-
-  v.x=Math.max(v.r,Math.min(W-v.r,v.x));
-  v.y=Math.max(v.r,Math.min(H-v.r,v.y));
-
-  coins.forEach((c,j)=>{
-   if(Math.hypot(v.x-c.x,v.y-c.y)<v.r+c.r){
-    v.score+=c.type==="bonus"?3:1;
-    coins.splice(j,1);
-    makeCoin();
-    burst(c.x,c.y,c.type==="bonus"?"#ffd166":"#ffe45e");
-   }
-  });
-
-  hazards.forEach(h=>{
-   if(Math.hypot(v.x-h.x,v.y-h.y)<v.r+h.r*.65){
-    if(v.invulnerable>0)return;
-    v.life--;
-    v.invulnerable=1.2;
-    burst(v.x,v.y,"#ff536b");
-    if(v.life<=0)v.alive=false;
-   }
-  });
-
-  if(v.invulnerable>0)v.invulnerable-=dt;
- });
-
- hazards.forEach(h=>{
-  h.x+=h.dx;
-  h.y+=h.dy;
-
-  if(h.x<h.r||h.x>W-h.r)h.dx*=-1;
-  if(h.y<h.r||h.y>H-h.r)h.dy*=-1;
- });
-
- particles.forEach(a=>{
-  a.x+=a.dx;
-  a.y+=a.dy;
-  a.life-=dt;
- });
- particles=particles.filter(a=>a.life>0);
-
- if(p.every(v=>!v.alive)){
-  finish();
-  return;
- }
-
- if(p.some(v=>v.score>=modeGoal)){
-  finish();
-  return;
- }
-
+ chooseMode();
+ newTarget();
  updateHud();
-}
 
-function burst(x,y,color){
- for(let i=0;i<12;i++){
-  let a=random(0,Math.PI*2);
-  let speed=random(1,5);
-  particles.push({
-   x,y,dx:Math.cos(a)*speed,
-   dy:Math.sin(a)*speed,
-   life:.6,color
-  });
- }
+ clearInterval(timer);
+ clearInterval(roundTimer);
+
+ timer=setInterval(()=>{
+  if(!active)return;
+  time--;
+  updateHud();
+  if(time<=0)end();
+ },1000);
+
+ roundTimer=setInterval(()=>{
+  if(!active)return;
+  turn++;
+  chooseMode();
+  newTarget();
+  if(turn>20)end();
+  updateHud();
+ },8000);
 }
 
 function updateHud(){
- document.getElementById("p1score").textContent=
-  "🔵 "+p[0].score+" ⭐ | ❤️ "+p[0].life;
+ document.getElementById("score").textContent=
+ players===1?"⭐ "+score[0]:
+ "🔵 "+score[0]+" | 🔴 "+score[1];
 
- document.getElementById("p2score").textContent=
-  players===2?
-  "🔴 "+p[1].score+" ⭐ | ❤️ "+p[1].life:"";
-
- document.getElementById("time").textContent=
-  "⏱ "+Math.ceil(time);
+ document.getElementById("timer").textContent="⏱ "+time;
+ document.getElementById("round").textContent="TUR "+turn;
 }
 
-function draw(){
- ctx.clearRect(0,0,W,H);
-
- // Arka plan
- ctx.fillStyle="#11152a";
- ctx.fillRect(0,0,W,H);
-
- // Rastgele zemin desenleri
- ctx.strokeStyle="#242b49";
- ctx.lineWidth=1;
- for(let x=0;x<W;x+=40){
-  ctx.beginPath();ctx.moveTo(x,0);
-  ctx.lineTo(x,H);ctx.stroke();
- }
- for(let y=0;y<H;y+=40){
-  ctx.beginPath();ctx.moveTo(0,y);
-  ctx.lineTo(W,y);ctx.stroke();
- }
-
- // Altınlar
- coins.forEach(c=>{
-  c.spin+=.08;
-  ctx.save();
-  ctx.translate(c.x,c.y);
-  ctx.rotate(c.spin);
-  ctx.fillStyle=c.type==="bonus"?"#ff8c42":"#ffe45e";
-  ctx.shadowColor=ctx.fillStyle;
-  ctx.shadowBlur=15;
-  ctx.fillRect(-c.r,-c.r,c.r*2,c.r*2);
-  ctx.restore();
- });
-
- // Engeller
- hazards.forEach(h=>{
-  ctx.beginPath();
-  ctx.arc(h.x,h.y,h.r,0,Math.PI*2);
-  ctx.fillStyle=h.color;
-  ctx.shadowColor=h.color;
-  ctx.shadowBlur=15;
-  ctx.fill();
-  ctx.shadowBlur=0;
-  ctx.strokeStyle="#ffffff66";
-  ctx.stroke();
- });
-
- // Oyuncular
- p.forEach(v=>{
-  if(!v.alive)return;
-  if(v.invulnerable>0&&Math.floor(v.invulnerable*12)%2===0)return;
-
-  ctx.beginPath();
-  ctx.arc(v.x,v.y,v.r,0,Math.PI*2);
-  ctx.fillStyle=v.color;
-  ctx.shadowColor=v.color;
-  ctx.shadowBlur=20;
-  ctx.fill();
-  ctx.shadowBlur=0;
-
-  ctx.fillStyle="white";
-  ctx.beginPath();
-  ctx.arc(v.x-5,v.y-3,3,0,Math.PI*2);
-  ctx.arc(v.x+5,v.y-3,3,0,Math.PI*2);
-  ctx.fill();
- });
-
- // Parçacıklar
- particles.forEach(a=>{
-  ctx.globalAlpha=Math.max(0,a.life);
-  ctx.fillStyle=a.color;
-  ctx.fillRect(a.x,a.y,5,5);
- });
- ctx.globalAlpha=1;
-
- // Oyun alanı çerçevesi
- ctx.strokeStyle="#5141a5";
- ctx.lineWidth=5;
- ctx.strokeRect(2,2,W-4,H-4);
-}
-
-function loop(now){
+function hit(){
  if(!active)return;
- let dt=Math.min((now-last)/1000,.04);
- last=now;
- update(dt);
- draw();
- if(active)requestAnimationFrame(loop);
-}
 
-function finish(){
- active=false;
+ let current=players===1?0:playerTurn;
 
- let title="OYUN BİTTİ!";
- let result="";
- let details="";
-
- if(players===1){
-  result=p[0].score>=modeGoal?"🏆 KAZANDIN!":"OYUN SONA ERDİ!";
-  details="Topladığın puan: "+p[0].score+
-  " | Kalan can: "+p[0].life;
+ if(fake){
+  score[current]=Math.max(0,score[current]-2);
+  statusText.textContent="💥 SAHTE HEDEF! -2 PUAN";
+ }else if(mode===6){
+  score[current]=Math.max(0,score[current]-1);
+  statusText.textContent="🚫 BU HEDEF YASAK!";
  }else{
-  if(p[0].score>p[1].score)result="🔵 OYUNCU 1 KAZANDI!";
-  else if(p[1].score>p[0].score)result="🔴 OYUNCU 2 KAZANDI!";
-  else result="🤝 BERABERE!";
-  details="Mavi: "+p[0].score+" | Kırmızı: "+p[1].score;
+  score[current]+=mode===5?3:1;
+  statusText.textContent="🔥 HARİKA! +"+(mode===5?3:1);
  }
 
- document.getElementById("endtitle").textContent=title;
- document.getElementById("result").textContent=result;
- document.getElementById("details").textContent=details;
- document.getElementById("end").classList.remove("hidden");
+ if(players===2){
+  playerTurn=1-playerTurn;
+ }
+
+ newTarget();
+ updateHud();
 }
 
-window.addEventListener("keydown",e=>{
- keys[e.key]=true;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))
+target.addEventListener("click",hit);
+target.addEventListener("touchstart",e=>{
  e.preventDefault();
-});
+ hit();
+},{passive:false});
 
-window.addEventListener("keyup",e=>keys[e.key]=false);
+function end(){
+ active=false;
+ clearInterval(timer);
+ clearInterval(roundTimer);
+ arena.classList.remove("reverse");
 
-// Dokunmatik hareket
-let pointer=null;
+ let result=players===1?
+ "Puanın: "+score[0]:
+ score[0]>score[1]?"🔵 OYUNCU 1 KAZANDI!":
+ score[1]>score[0]?"🔴 OYUNCU 2 KAZANDI!":"🤝 BERABERE!";
 
-canvas.addEventListener("pointerdown",e=>{
- pointer=e.pointerId;
- canvas.setPointerCapture(pointer);
- moveTouch(e);
-});
-
-canvas.addEventListener("pointermove",e=>{
- if(pointer===e.pointerId)moveTouch(e);
-});
-
-canvas.addEventListener("pointerup",e=>{
- if(pointer===e.pointerId){
-  touch={};
-  pointer=null;
- }
-});
-
-function moveTouch(e){
- let rect=canvas.getBoundingClientRect();
- let x=(e.clientX-rect.left)*W/rect.width;
- let y=(e.clientY-rect.top)*H/rect.height;
-
- let v=p[0];
- if(!v)return;
-
- let dx=x-v.x,dy=y-v.y;
- let len=Math.hypot(dx,dy);
- touch[0]=len>10?{x:dx/len,y:dy/len}:{x:0,y:0};
+ panel.style.display="grid";
+ panel.innerHTML=`
+ <div class="box">
+ <h1>🏆 OYUN BİTTİ!</h1>
+ <h2>${result}</h2>
+ <p>Toplam tur: ${turn}</p>
+ <button onclick="start(${players})">TEKRAR OYNA</button>
+ <button onclick="location.reload()">MENÜ</button>
+ </div>`;
 }
+
+let moveInterval=setInterval(()=>{
+ if(active&&mode===3){
+  position();
+ }
+},400);
 
 updateHud();
-draw();
+position();
 </script>
 </body>
 </html>
