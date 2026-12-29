@@ -45,7 +45,6 @@ button{
  margin:7px;background:#50d9ff;color:#10152e;
  font-weight:bold;font-size:17px;cursor:pointer;
 }
-button:hover{filter:brightness(1.15)}
 #controls{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
 .control{flex:1;background:#343d70;color:white;font-size:20px;touch-action:none}
 small{color:#c5cbea;line-height:1.7}
@@ -59,7 +58,7 @@ small{color:#c5cbea;line-height:1.7}
  <div class="stat">⭐ Puan: <span id="score">0</span></div>
  <div class="stat">❤️ Can: <span id="lives">3</span></div>
  <div class="stat">🌈 Bölüm: <span id="level">1</span></div>
- <div class="stat">💣 Tehlike: <span id="danger">0</span></div>
+ <div class="stat">🫧 Balon: <span id="danger">0</span></div>
 </div>
 <canvas id="canvas" width="900" height="540"></canvas>
 <div id="controls">
@@ -72,15 +71,14 @@ small{color:#c5cbea;line-height:1.7}
 <div id="menu">
  <div class="panel">
   <h1>🫧 BALONCUK BELASI</h1>
-  <p>Baloncukları patlat, bölümleri geç!</p>
+  <p>Yukarıdan düşen balonları patlat!</p>
   <button onclick="startGame(1)">1 OYUNCU</button>
   <button onclick="startGame(2)">2 OYUNCU</button>
   <p><small>
   1. Oyuncu: A-D hareket, SPACE ateş<br>
   2. Oyuncu: ← → hareket, ENTER ateş<br><br>
-  🔴 Kırmızı balonlara dikkat!<br>
-  Yere düşerse -50 puan.<br>
-  Kafana düşerse 1 can gider.
+  Balonlar sana çarparsa can kaybedersin.<br>
+  Yere düşen balonlar -50 puan verir!
   </small></p>
  </div>
 </div>
@@ -91,9 +89,9 @@ const ctx=canvas.getContext("2d");
 const W=canvas.width,H=canvas.height;
 const $=id=>document.getElementById(id);
 
-let players=[],bubbles=[],shots=[],hazards=[],particles=[];
+let players=[],bubbles=[],shots=[],particles=[];
 let score=0,level=1,playing=false,playerCount=1;
-let keys={},lastTime=0,hazardTimer=0,levelTimer=0;
+let keys={},lastTime=0,spawnTimer=0,levelTimer=0;
 
 let stars=Array.from({length:65},()=>({
  x:Math.random()*W,y:Math.random()*H,
@@ -107,16 +105,25 @@ const sizes=[
  {r:9,points:50}
 ];
 
+const colors=["#ff6b9c","#ffd166","#7cf29a","#a78bfa"];
+
 function startGame(count){
  playerCount=count;
- score=0;level=1;playing=true;
- bubbles=[];shots=[];hazards=[];particles=[];
- hazardTimer=0;levelTimer=0;
+ score=0;
+ level=1;
+ playing=true;
+ bubbles=[];
+ shots=[];
+ particles=[];
+ spawnTimer=0;
+ levelTimer=0;
 
  players=[makePlayer(1,count===1?W/2:W/2-100)];
  if(count===2)players.push(makePlayer(2,W/2+100));
 
- makeLevel();
+ // İlk balonlar
+ for(let i=0;i<3;i++)spawnBubble();
+
  $("menu").style.display="none";
  updateHUD();
  lastTime=performance.now();
@@ -125,42 +132,46 @@ function startGame(count){
 
 function makePlayer(id,x){
  return {
-  id,x,y:H-45,w:30,h:42,speed:5.3,
+  id,x,y:H-45,speed:5.3,
   lives:3,cooldown:0,invincible:0,
   color:id===1?"#4df4ff":"#ffdf55"
  };
 }
 
-function makeLevel(){
- bubbles=[];
- let amount=Math.min(2+Math.floor(level/2),7);
- for(let i=0;i<amount;i++){
-  createBubble(
-   100+Math.random()*(W-200),
-   100+Math.random()*120,
-   0,
-   Math.random()<0.5?1:-1,
-   1
-  );
- }
-}
-
+// Her boyutta balon oluşturma
 function createBubble(x,y,size,vx,vy){
  let s=sizes[size];
  bubbles.push({
   x,y,r:s.r,size,
-  vx:vx*(2+level*.08),
-  vy:vy*2,
-  color:["#ff6b9c","#ffd166","#7cf29a","#a78bfa"][size]
+  vx:vx*(1.5+level*.06),
+  vy:vy,
+  color:colors[size],
+  fallSpeed:0.5+level*.025
  });
 }
 
+// Yukarıdan yeni balon yağdırma
+function spawnBubble(){
+ let size=0;
+ let x=55+Math.random()*(W-110);
+
+ createBubble(
+  x,
+  -45,
+  size,
+  Math.random()<0.5?1:-1,
+  0.5+Math.random()*0.35
+ );
+}
+
+// Patlayan balon ikiye bölünür
 function splitBubble(b){
  score+=sizes[b.size].points;
- burst(b.x,b.y,b.color,9);
+ burst(b.x,b.y,b.color,10);
+
  if(b.size<sizes.length-1){
-  createBubble(b.x-8,b.y,b.size+1,-1,-1);
-  createBubble(b.x+8,b.y,b.size+1,1,-1);
+  createBubble(b.x-10,b.y,b.size+1,-1,0.5);
+  createBubble(b.x+10,b.y,b.size+1,1,0.5);
  }
 }
 
@@ -169,24 +180,13 @@ function burst(x,y,color,n){
   let a=Math.random()*Math.PI*2;
   let speed=Math.random()*4+1;
   particles.push({
-   x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-   life:35+Math.random()*20,color
+   x,y,
+   vx:Math.cos(a)*speed,
+   vy:Math.sin(a)*speed,
+   life:35+Math.random()*20,
+   color
   });
  }
-}
-
-// KIRMIZI TEHLİKELİ BALON OLUŞTURMA
-function spawnHazard(){
- hazards.push({
-  x:35+Math.random()*(W-70),
-  y:-30,
-  r:20,
-
-  // ÖNCEKİ HIZIN TAM YARISI
-  vy:(0.75+Math.random()*0.55+level*.04)/2,
-
-  wobble:Math.random()*6
- });
 }
 
 function update(dt){
@@ -213,109 +213,71 @@ function update(dt){
   }
  });
 
- // Normal baloncuklar
- for(let i=bubbles.length-1;i>=0;i--){
-  let b=bubbles[i];
-  b.x+=b.vx*step;
-  b.y+=b.vy*step;
-  b.vy+=0.19*step;
+ // Sürekli yukarıdan balon yağdır
+ spawnTimer+=step;
+ let spawnInterval=Math.max(65,115-level*3);
 
-  if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)}
-  if(b.x+b.r>W){b.x=W-b.r;b.vx=-Math.abs(b.vx)}
-  if(b.y+b.r>H-5){
-   b.y=H-5-b.r;
-   b.vy=-Math.abs(b.vy)*.88;
-  }
-
-  players.forEach(p=>{
-   if(p.lives>0&&p.invincible<=0&&
-    Math.abs(b.x-p.x)<b.r+13&&
-    Math.abs(b.y-(p.y-10))<b.r+17){
-     loseLife(p);
-    }
-  });
+ if(spawnTimer>=spawnInterval){
+  spawnTimer=0;
+  spawnBubble();
  }
 
- // Ateş edilen zıpkınlar
+ // Balonların hareketi ve çarpışmaları
+ for(let i=bubbles.length-1;i>=0;i--){
+  let b=bubbles[i];
+
+  b.x+=b.vx*step;
+
+  // Balonlar yavaşça aşağı iner
+  b.y+=b.fallSpeed*step;
+  
+  // Yatay hareket
+  if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)}
+  if(b.x+b.r>W){b.x=W-b.r;b.vx=-Math.abs(b.vx)}
+
+  // Oyuncuya çarpma
+  for(let p of players){
+   if(p.lives>0&&p.invincible<=0&&
+      Math.abs(b.x-p.x)<b.r+13&&
+      Math.abs(b.y-(p.y-12))<b.r+17){
+    loseLife(p);
+   }
+  }
+
+  // Yere düşerse kaybolur ve sadece bir kere puan eksilir
+  if(b.y+b.r>=H-7){
+   bubbles.splice(i,1);
+   score-=50;
+   burst(b.x,H-8,b.color,10);
+  }
+ }
+
+ // Ateşler
  for(let i=shots.length-1;i>=0;i--){
   let s=shots[i];
   s.y-=12*step;
 
-  if(s.y<0){shots.splice(i,1);continue}
+  if(s.y<0){
+   shots.splice(i,1);
+   continue;
+  }
 
   let hit=false;
+
   for(let j=bubbles.length-1;j>=0;j--){
    let b=bubbles[j];
+
    if(Math.abs(s.x-b.x)<b.r+5&&
       s.y<b.y+b.r&&s.y>b.y-b.r){
+
     bubbles.splice(j,1);
     splitBubble(b);
     hit=true;
     break;
    }
   }
+
   if(hit)shots.splice(i,1);
- }
-
- // TEHLİKELİ BALONLAR
- hazardTimer+=step;
- let spawnInterval=Math.max(85,190-level*7);
-
- if(hazardTimer>spawnInterval){
-  hazardTimer=0;
-  spawnHazard();
- }
-
- for(let i=hazards.length-1;i>=0;i--){
-  let h=hazards[i];
-
-  // Yavaşça aşağı iner
-  h.y+=h.vy*step;
-  h.wobble+=.05*step;
-  h.x+=Math.sin(h.wobble)*.45*step;
-
-  // Ateşle patlatma
-  let destroyed=false;
-
-  for(let j=shots.length-1;j>=0;j--){
-   let s=shots[j];
-
-   if(Math.abs(s.x-h.x)<h.r+5&&
-      s.y<h.y+h.r&&s.y>h.y-h.r){
-
-    shots.splice(j,1);
-    hazards.splice(i,1);
-    score+=25;
-    burst(h.x,h.y,"#ff4242",15);
-    destroyed=true;
-    break;
-   }
-  }
-
-  if(destroyed)continue;
-
-  // Oyuncunun kafasına çarparsa can kaybı
-  for(let p of players){
-   if(p.lives>0&&p.invincible<=0&&
-      Math.abs(h.x-p.x)<h.r+13&&
-      Math.abs(h.y-(p.y-12))<h.r+15){
-
-    hazards.splice(i,1);
-    loseLife(p);
-    burst(h.x,h.y,"#ff3333",12);
-    destroyed=true;
-    break;
-   }
-  }
-
-  if(destroyed)continue;
-
-  // YERE DÜŞERSE: KAYBOLUR VE SADECE BİR KEZ -50 PUAN
-  if(h.y+h.r>=H-5){
-   hazards.splice(i,1);
-   score-=50;
-   burst(h.x,H-8,"#ff4242",12);
-  }
  }
 
  // Parçacıklar
@@ -325,18 +287,16 @@ function update(dt){
   p.y+=p.vy*step;
   p.vy+=.08*step;
   p.life-=step;
+
   if(p.life<=0)particles.splice(i,1);
  }
 
- // Bölüm geçişi
- if(bubbles.length===0&&playing){
-  levelTimer+=step;
-  if(levelTimer>55){
-   level++;
-   levelTimer=0;
-   makeLevel();
-   updateHUD();
-  }
+ // Bölüm sistemi
+ levelTimer+=step;
+
+ if(levelTimer>1800){
+  level++;
+  levelTimer=0;
  }
 
  updateHUD();
@@ -351,7 +311,7 @@ function loseLife(p){
 
  if(p.lives<=0){
   if(playerCount===2&&players.some(x=>x.lives>0)){
-   // Diğer oyuncu devam eder.
+   // Diğer oyuncu devam eder
   }else{
    endGame();
   }
@@ -362,13 +322,13 @@ function updateHUD(){
  $("score").textContent=score;
  $("lives").textContent=players.map(p=>p.id+":"+p.lives).join(" | ");
  $("level").textContent=level;
- $("danger").textContent=hazards.length;
+ $("danger").textContent=bubbles.length;
 }
 
 function draw(){
  ctx.clearRect(0,0,W,H);
 
- // Arka plan yıldızları
+ // Arka plan
  stars.forEach(s=>{
   ctx.fillStyle="#ffffff55";
   ctx.beginPath();
@@ -380,7 +340,7 @@ function draw(){
  ctx.fillStyle="#46528c";
  ctx.fillRect(0,H-7,W,7);
 
- // Normal balonlar
+ // Balonlar
  bubbles.forEach(b=>{
   let g=ctx.createRadialGradient(
    b.x-b.r*.35,b.y-b.r*.4,2,b.x,b.y,b.r
@@ -393,39 +353,10 @@ function draw(){
   ctx.beginPath();
   ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
   ctx.fill();
+
   ctx.strokeStyle="#ffffff99";
   ctx.lineWidth=2;
   ctx.stroke();
- });
-
- // Kırmızı tehlikeli balonlar
- hazards.forEach(h=>{
-  ctx.save();
-  ctx.shadowColor="#ff2020";
-  ctx.shadowBlur=18;
-
-  let g=ctx.createRadialGradient(
-   h.x-7,h.y-8,2,h.x,h.y,h.r
-  );
-  g.addColorStop(0,"#ffaaaa");
-  g.addColorStop(.45,"#ff3030");
-  g.addColorStop(1,"#710000");
-
-  ctx.fillStyle=g;
-  ctx.beginPath();
-  ctx.arc(h.x,h.y,h.r,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.strokeStyle="#ffb1b1";
-  ctx.lineWidth=2;
-  ctx.stroke();
-
-  ctx.shadowBlur=0;
-  ctx.fillStyle="white";
-  ctx.font="bold 22px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("!",h.x,h.y+7);
-  ctx.restore();
  });
 
  // Zıpkınlar
@@ -476,6 +407,7 @@ function draw(){
   ctx.arc(p.x,p.y,3,0,Math.PI*2);
   ctx.fill();
  });
+
  ctx.globalAlpha=1;
 }
 
@@ -513,7 +445,7 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>keys[e.code]=false);
 window.addEventListener("blur",()=>keys={});
 
-// Mobil butonlar
+// Mobil kontroller
 function holdButton(id,key){
  let el=$(id);
 
