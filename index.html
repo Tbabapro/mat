@@ -3,588 +3,440 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hayal Dünyasına Yolculuk | Türkçe Projesi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matematik Cepte</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap');
-
-:root{
- --bg:#101326;
- --panel:#1b203b;
- --text:#f5f3ff;
- --muted:#b8bad1;
- --accent:#a78bfa;
- --gold:#fbbf24;
-}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Nunito,Arial,sans-serif;
+ margin:0;min-height:100vh;display:grid;place-items:center;
+ background:radial-gradient(circle at top,#34446d,#101729 65%,#080d18);
+ font-family:Arial,sans-serif;color:white;padding:15px
 }
-button{font-family:inherit;cursor:pointer}
-header{
- min-height:92vh;
- padding:25px 8%;
- display:flex;
- flex-direction:column;
- justify-content:center;
- position:relative;
- overflow:hidden;
- background:
- radial-gradient(circle at 80% 25%,#493a85 0,transparent 30%),
- radial-gradient(circle at 15% 80%,#164e63 0,transparent 35%),
- linear-gradient(135deg,#11152d,#242044);
+.phone{
+ width:min(100%,430px);height:min(850px,95vh);min-height:600px;
+ background:linear-gradient(160deg,#1b2945,#0b1224);
+ border:8px solid #050914;border-radius:38px;
+ box-shadow:0 25px 70px #0009;overflow:hidden;
+ display:flex;flex-direction:column
 }
-nav{
- position:absolute;
- top:25px;left:8%;right:8%;
- display:flex;justify-content:space-between;align-items:center;
-}
-.logo{font-weight:900;letter-spacing:2px;color:#c4b5fd}
-.nav-links{display:flex;gap:20px}
-.nav-links a{color:#ddd6fe;text-decoration:none;font-size:14px}
-.hero{max-width:850px;position:relative;z-index:2}
-.eyebrow{
- color:#fcd34d;font-weight:900;letter-spacing:4px;
- font-size:13px;text-transform:uppercase;
-}
-h1{
- font-family:"Playfair Display",serif;
- font-size:clamp(42px,8vw,85px);
- line-height:1.08;margin:20px 0;
-}
-h1 span{color:#c4b5fd}
-.hero p{color:#d1d5eb;font-size:18px;line-height:1.8;max-width:650px}
-.names{
- display:inline-flex;gap:12px;flex-wrap:wrap;
- margin:20px 0 28px;
-}
-.names span{
- background:#ffffff16;border:1px solid #ffffff35;
- padding:10px 18px;border-radius:30px;font-weight:800;
-}
-.main-btn{
- background:linear-gradient(100deg,#8b5cf6,#6366f1);
- color:white;border:0;border-radius:30px;
- padding:15px 25px;font-size:16px;font-weight:900;
- box-shadow:0 8px 30px #6366f155;
-}
-.stars{
- position:absolute;right:9%;top:25%;
- font-size:clamp(100px,20vw,220px);
- opacity:.15;transform:rotate(-15deg);
-}
-section{padding:75px 8%}
-.section-title{text-align:center;margin-bottom:40px}
-.section-title small{color:#fbbf24;font-weight:900;letter-spacing:3px}
-.section-title h2{
- font-family:"Playfair Display",serif;
- font-size:clamp(30px,5vw,48px);margin:12px 0;
-}
-.section-title p{color:var(--muted)}
-.intro{
- max-width:850px;margin:auto;text-align:center;
- color:#d2d3e7;line-height:1.9;font-size:17px;
-}
-.cards{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:24px;max-width:1100px;margin:auto;
-}
-.story{
- background:linear-gradient(145deg,#222744,#191d35);
- border:1px solid #ffffff15;
- border-radius:22px;padding:27px;
- position:relative;overflow:hidden;
- transition:.25s;
-}
-.story:hover{transform:translateY(-5px);border-color:#a78bfa88}
-.story-top{display:flex;justify-content:space-between;align-items:center}
-.number{
- color:#c4b5fd;font-weight:900;font-size:14px;
- letter-spacing:2px;
-}
-.emoji{font-size:36px}
-.story h3{
- font-family:"Playfair Display",serif;
- font-size:25px;margin:17px 0 12px;
-}
-.story p{
- color:#d0d2e5;line-height:1.85;font-size:15px;
-}
-.story button{
- margin-top:12px;border:1px solid #a78bfa;
- background:#a78bfa18;color:#ddd6fe;
- border-radius:20px;padding:10px 17px;font-weight:800;
-}
-.story .full{display:none}
-.story.open .full{display:block}
-.story.open .short{display:none}
-.story.open button{background:#8b5cf6;color:white}
-.quote{
- max-width:850px;margin:65px auto 0;
- text-align:center;padding:35px;
- border-radius:24px;
- background:linear-gradient(120deg,#312e61,#164e63);
-}
-.quote p{
- font-family:"Playfair Display",serif;
- font-size:25px;line-height:1.6;
-}
-.quote small{color:#ddd6fe}
-.info{
- background:#171b31;
-}
-.info-grid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:18px;max-width:1000px;margin:auto;
-}
-.info-card{
- background:#242943;padding:25px;border-radius:18px;
- text-align:center;border:1px solid #ffffff12;
-}
-.info-card strong{font-size:27px;color:#c4b5fd}
-.info-card p{color:#c6c8dc;line-height:1.6}
-.quiz{
- max-width:750px;margin:auto;
- background:#202541;padding:30px;border-radius:22px;
-}
-.quiz h3{font-size:23px}
-.quiz p{color:#d0d2e5;line-height:1.7}
-.quiz button{
- display:block;width:100%;text-align:left;
- margin:10px 0;padding:13px 16px;
- background:#303858;border:1px solid #ffffff18;
- border-radius:12px;color:white;font-size:15px;
-}
-.quiz button:hover{background:#51418a}
-#result{font-weight:900;margin-top:15px;color:#fcd34d}
-footer{
- text-align:center;padding:35px 15px;
- background:#0b0e1d;color:#aeb1ca;
-}
-footer strong{color:#c4b5fd}
-.back{
- position:fixed;bottom:20px;right:20px;
- border:0;border-radius:50%;width:48px;height:48px;
- background:#8b5cf6;color:white;font-size:22px;
- box-shadow:0 5px 20px #0007;
-}
-@media(max-width:700px){
- .nav-links{display:none}
- header{min-height:85vh;padding:25px 7%}
- section{padding:60px 6%}
- .cards{grid-template-columns:1fr}
- .info-grid{grid-template-columns:1fr}
- .stars{right:0;top:15%}
- .hero p{font-size:16px}
+.status{padding:12px 20px;display:flex;justify-content:space-between;font-size:13px}
+.brand{padding:10px 20px;color:#a5b4fc;font-size:12px;font-weight:bold;letter-spacing:2px}
+.screen{padding:15px 20px;overflow-y:auto;flex:1}
+.clock{text-align:center;padding:35px 0 25px}
+.time{font-size:62px;font-weight:300;letter-spacing:-3px}
+.date{color:#b9c5dc;margin-top:8px}
+.greeting{text-align:center;color:#dce5fa;margin-bottom:25px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:23px 8px}
+.app{border:0;background:none;color:white;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.icon{width:61px;height:61px;border-radius:18px;display:grid;place-items:center;font-size:28px;box-shadow:0 7px 15px #0005}
+.app small{font-size:11px;text-align:center;line-height:1.3}
+.locked{opacity:.65;cursor:default}
+.dock{display:flex;justify-content:space-around;background:#ffffff12;border-radius:20px;padding:12px;margin-top:30px}
+.homehint{text-align:center;color:#8997b2;font-size:11px;margin-top:15px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.back{background:#ffffff18;border:0;color:white;font-size:25px;border-radius:12px;width:42px;height:42px;cursor:pointer}
+h1{font-size:21px;margin:0}
+.card{background:linear-gradient(145deg,#1d2b46,#142037);border:1px solid #ffffff15;border-radius:17px;padding:15px;margin:13px 0}
+.card h2{font-size:16px;margin:0 0 10px}
+.card p{font-size:14px;line-height:1.55;color:#d5def0}
+input,select{width:100%;background:#0c1528;border:1px solid #405170;border-radius:11px;color:white;padding:12px;margin:5px 0 10px;font-size:14px}
+button.primary,button.secondary,.answer{border:0;border-radius:11px;padding:12px;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(110deg,#8b5cf6,#6366f1);color:white}
+.secondary{background:#ffffff18;color:white}
+.result{background:#0b172b;border:1px solid #405170;border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6}
+.step{border-left:3px solid #8b5cf6;background:#ffffff09;padding:10px;margin:8px 0;font-size:13px;line-height:1.5}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.quiz{font-size:16px;line-height:1.5;margin:15px 0}
+.answers{display:grid;gap:8px}
+.answer{text-align:left;background:#ffffff12;color:white;border:1px solid #ffffff20}
+.answer.selected{background:#6550a7}
+.answer.correct{background:#087451}
+.answer.wrong{background:#8b2929}
+.progress{height:7px;background:#ffffff20;border-radius:20px;margin:12px 0;overflow:hidden}
+.progress div{height:100%;background:#a78bfa}
+.small{font-size:12px;color:#aab5cc}
+.visual{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:12px 0}
+.visual span{height:15px;background:#34415b;border-radius:3px}
+.visual span.on{background:#a78bfa}
+.hidden{display:none!important}
+.homebar{height:17px;display:grid;place-items:center}
+.homebar:after{content:"";width:100px;height:4px;background:#ddd;border-radius:5px}
+@media(max-width:500px){
+ body{padding:0;background:#080d18}
+ .phone{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}
+ .clock{padding-top:28px}
 }
 </style>
 </head>
 <body>
-
-<header id="top">
- <nav>
-  <div class="logo">✦ HAYAL ATLASI</div>
-  <div class="nav-links">
-   <a href="#hakkinda">Proje</a>
-   <a href="#hikayeler">Hikâyeler</a>
-   <a href="#bilgi">Bilgi Köşesi</a>
-   <a href="#quiz">Mini Quiz</a>
-  </div>
- </nav>
-
- <div class="stars">✧</div>
- <div class="hero">
-  <div class="eyebrow">Türkçe Dersi • Dijital Anlatım Projesi</div>
-  <h1>Hayal <span>Dünyasına</span><br>Yolculuk</h1>
-  <p>
-   Bazen başka bir ülkede yaşar, bazen geçmişe gider,
-   bazen de masal kahramanlarıyla tanışırız.
-   Hayal gücümüzün sınırlarını kaldırmaya hazır mısınız?
-  </p>
-  <div class="names">
-   <span>✍️ Talha</span>
-   <span>✍️ Yunus Emre</span>
-  </div>
-  <br>
-  <button class="main-btn" onclick="document.getElementById('hikayeler').scrollIntoView()">
-   Hikâyeleri Keşfet ↓
-  </button>
- </div>
-</header>
-
-<section id="hakkinda">
- <div class="section-title">
-  <small>PROJEMİZ HAKKINDA</small>
-  <h2>İki Kişi, Altı Farklı Dünya</h2>
- </div>
- <p class="intro">
-  Bu proje, Türkçe dersindeki konuşma etkinliğinden yola çıkılarak
-  hazırlanmıştır. Talha ve Yunus Emre olarak altı farklı konuyu
-  hikâyeleştirdik. Hayal gücümüzü kullanarak ülkeler arasında
-  gezindik, tarihe yolculuk yaptık ve farklı kültürleri tanıdık.
-  Her hikâyede yeni bir macera ve keşfedilecek yeni bir fikir var.
- </p>
-</section>
-
-<section id="hikayeler">
- <div class="section-title">
-  <small>MACERA BAŞLIYOR</small>
-  <h2>Altı Farklı Hikâye</h2>
-  <p>Bir hikâyeyi seç, devamını keşfet!</p>
- </div>
-
- <div class="cards">
-
-  <article class="story">
-   <div class="story-top"><span class="number">HİKÂYE 01</span><span class="emoji">🌍</span></div>
-   <h3>Başka Bir Ülkede Bir Gün</h3>
-   <div class="short">
-    <p>Bir sabah gözlerimizi Japonya'da açtığımızı hayal ettik. Her şey bizim alıştığımızdan farklıydı...</p>
+<div class="phone">
+ <div class="status"><span id="statusTime">00:00</span><span>●●●　◖)))　▰</span></div>
+ <div class="brand">MATEMATİK CEPTE</div>
+ <main class="screen" id="screen">
+  <section id="home">
+   <div class="clock">
+    <div class="time" id="clock">00:00</div>
+    <div class="date" id="date"></div>
    </div>
-   <div class="full">
-    <p>
-     Bir sabah uyandığımızda kendimizi Japonya'nın Tokyo şehrinde bulduk.
-     Sokaklar tertemizdi ve etrafta rengârenk tabelalar vardı.
-     İlk önce geleneksel bir Japon kahvaltısı denemeye karar verdik.
-     Sofrada pirinç, çorba ve farklı lezzetler bulunuyordu.
-    </p>
-    <p>
-     Daha sonra geleneksel kıyafetlerden biri olan kimonoyu gördük.
-     İnsanların bazı özel günlerde bu kıyafetleri giydiğini öğrendik.
-     Şehirde gezerken hızlı trenleri, büyük binaları ve güzel bahçeleri
-     gördük. İnsanların günlük yaşamlarında teknolojiye çok önem
-     verdiğini fark ettik.
-    </p>
-    <p>
-     Akşam olduğunda Japon kültürünü daha yakından tanımıştık.
-     Farklı yemekler tatmış, yeni şeyler öğrenmiştik.
-     O gün anladık ki başka bir ülkeye gitmek yalnızca yeni yerler
-     görmek değil, farklı bir yaşamı tanımaktır.
-    </p>
+   <p class="greeting">Bugün matematiği birlikte hallediyoruz! ✨</p>
+   <div class="apps">
+    <button class="app" onclick="openApp('decimal')"><span class="icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">🔢</span><small>Ondalık<br>Çözümleme</small></button>
+    <button class="app" onclick="openApp('fraction')"><span class="icon" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">➗</span><small>Kesir ve<br>Bölme</small></button>
+    <button class="app" onclick="openApp('percent')"><span class="icon" style="background:linear-gradient(135deg,#10b981,#047857)">💯</span><small>Kesir • Ondalık<br>• Yüzde</small></button>
+    <button class="app" onclick="openApp('length')"><span class="icon" style="background:linear-gradient(135deg,#ec4899,#be185d)">📏</span><small>Uzunluk<br>Ölçüleri</small></button>
+    <div class="app locked"><span class="icon">📷</span><small>Kamera</small></div>
+    <div class="app locked"><span class="icon">🎵</span><small>Müzik</small></div>
+    <div class="app locked"><span class="icon">🗓️</span><small>Takvim</small></div>
+    <div class="app locked"><span class="icon">⚙️</span><small>Ayarlar</small></div>
    </div>
-   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
-  </article>
-
-  <article class="story">
-   <div class="story-top"><span class="number">HİKÂYE 02</span><span class="emoji">🏜️</span></div>
-   <h3>Nasreddin Hoca Mısır'da</h3>
-   <div class="short">
-    <p>Nasreddin Hoca, Mısır piramitlerini görmek için uzun bir yolculuğa çıktı...</p>
+   <div class="dock">
+    <span>☎️</span><span>💬</span><span>🌐</span><span>📁</span>
    </div>
-   <div class="full">
-    <p>
-     Bir gün Nasreddin Hoca, Mısır'daki piramitlerin ününü duydu.
-     Eşeğine binerek Mısır'a doğru yola çıktı.
-     Uzun bir yolculuktan sonra Gize Piramitleri'nin karşısına geldi.
-     Piramitlerin büyüklüğünü görünce şaşkınlığını gizleyemedi.
-    </p>
-    <p>
-     Yanına gelen bir turist ona, "Hoca, sizce bu piramitleri
-     nasıl yaptılar?" diye sordu. Hoca biraz düşündü ve
-     "Önce küçük taşlarla başlamışlar, sonra işi biraz büyütmüşler!"
-     dedi. Turist gülmeye başladı.
-    </p>
-    <p>
-     Hoca piramitleri incelerken çok meraklandı.
-     Eski Mısırlıların matematik, mimari ve astronomi alanlarında
-     ne kadar ilerlediğini öğrendi. Bir rehber ona piramitlerin
-     binlerce yıl önce yapıldığını anlattı.
-    </p>
-    <p>
-     Dönüş vakti geldiğinde Hoca şöyle dedi:
-     "İnsan bazen geçmişi anlamak için uzaklara gitmeli.
-     Ama eşeğimi de fazla yormamalıyım!"
-     Böylece hem yeni bilgiler öğrenmiş hem de herkesi güldürmüştü.
-    </p>
-   </div>
-   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
-  </article>
-
-  <article class="story">
-   <div class="story-top"><span class="number">HİKÂYE 03</span><span class="emoji">📖</span></div>
-   <h3>Dünyanın Dört Bir Yanındaki Masallar</h3>
-   <div class="short">
-    <p>Bir gün sihirli bir kitap bulduk. Kitabın sayfaları bizi farklı ülkelerin masallarına götürdü...</p>
-   </div>
-   <div class="full">
-    <p>
-     Kütüphanede gezerken üzerinde "Dünya Masalları" yazan eski
-     bir kitap bulduk. Kitabı açtığımız anda sayfalardan parlak
-     ışıklar yükseldi. İlk durağımız Almanya oldu.
-     Burada Kırmızı Başlıklı Kız ve Hansel ile Gretel gibi
-     tanınmış masalları keşfettik.
-    </p>
-    <p>
-     Sonra Danimarka'ya gittik. Ünlü yazar Hans Christian Andersen'in
-     masallarını öğrendik. Küçük Deniz Kızı'nın hikâyesi bizi çok etkiledi.
-     Ardından Japonya'ya geçtik. Japon masallarında cesur kahramanlar,
-     doğaüstü varlıklar ve iyilik için mücadele eden karakterlerle
-     karşılaştık.
-    </p>
-    <p>
-     Türkiye'ye döndüğümüzde Keloğlan, Nasreddin Hoca ve
-     Dede Korkut gibi kahramanlarımızı hatırladık.
-     Her ülkenin kendine özgü masalları olsa da hepsinde
-     iyilik, cesaret, dürüstlük ve yardımseverlik gibi ortak
-     değerler bulunduğunu gördük.
-    </p>
-   </div>
-   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
-  </article>
-
-  <article class="story">
-   <div class="story-top"><span class="number">HİKÂYE 04</span><span class="emoji">⏳</span></div>
-   <h3>2.000 Yıl Öncesine Yolculuk</h3>
-   <div class="short">
-    <p>Bir zaman makinesi bulsaydık ve günümüzden 2.000 yıl öncesine gitseydik neler görürdük?</p>
-   </div>
-   <div class="full">
-    <p>
-     Bir gün eski eşyaların bulunduğu bir odada gizemli bir makine
-     bulduk. Üzerinde "Geçmişe Yolculuk" yazıyordu.
-     Düğmeye bastığımız anda kendimizi yaklaşık 2.000 yıl önce
-     Antakya'da bulduk.
-    </p>
-    <p>
-     Şehirde bugünkü gibi arabalar ve yüksek binalar yoktu.
-     İnsanlar çoğunlukla yürüyerek veya hayvanlarla yolculuk
-     ediyordu. Sokaklarda pazarcılar ürünlerini satıyor,
-     zanaatkârlar el emeğiyle eşyalar yapıyordu.
-    </p>
-    <p>
-     Taş yapıları, eski yolları ve kalabalık pazarları görünce
-     çok şaşırdık. İnsanların haberleşmek için mektuplardan
-     ve habercilerden yararlandığını öğrendik.
-     Elektrik, telefon ve internet olmadığı için günlük yaşam
-     bugünkünden oldukça farklıydı.
-    </p>
-    <p>
-     Zaman makinesine geri dönerken geçmişte yaşayan insanların
-     da bizim gibi merakları, hayalleri ve hedefleri olduğunu
-     düşündük. Tarih, yalnızca eski olaylar değil, insanların
-     yaşamlarından oluşan büyük bir hikâyeydi.
-    </p>
-   </div>
-   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
-  </article>
-
-  <article class="story">
-   <div class="story-top"><span class="number">HİKÂYE 05</span><span class="emoji">🥥</span></div>
-   <h3>Keloğlan Japonya'da</h3>
-   <div class="short">
-    <p>Keloğlan bir gün kendisini Japonya'da buldu. Ama orada onu bekleyen büyük bir macera vardı...</p>
-   </div>
-   <div class="full">
-    <p>
-     Keloğlan bir sabah uyandığında kendisini Japonya'da buldu.
-     Karşısında yüksek dağlar, bambu ormanları ve geleneksel
-     Japon evleri vardı. Biraz ilerleyince Momotaro adlı
-     Japon masal kahramanıyla karşılaştı.
-    </p>
-    <p>
-     Momotaro, yaşadığı köyü rahatsız eden kötü kalpli yaratıklara
-     karşı mücadele etmek için arkadaşlarını toplamıştı.
-     Keloğlan da onlara yardım etmek istedi.
-     Birlikte yola çıktılar. Keloğlan'ın aklına sürekli
-     yeni fikirler geliyordu.
-    </p>
-    <p>
-     Karşılarına çıkan engelleri güç kullanarak değil,
-     akıllıca düşünerek aşmaya çalıştılar.
-     Keloğlan bir plan hazırladı ve arkadaşlarıyla birlikte
-     köyü kurtarmayı başardı.
-    </p>
-    <p>
-     Momotaro ona teşekkür etti. Keloğlan ise gülerek
-     "Akıl yaşta değil baştadır!" dedi.
-     Böylece iki farklı kültürün kahramanları güzel bir
-     dostluk kurmuş oldu.
-    </p>
-   </div>
-   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
-  </article>
-
-  <article class="story">
-   <div class="story-top"><span class="number">HİKÂYE 06</span><span class="emoji">🎨</span></div>
-   <h3>Renklerin Gizli Dili</h3>
-   <div class="short">
-    <p>Bir ressamın atölyesinde renklerin ülkeden ülkeye farklı anlamlar taşıdığını öğrendik...</p>
-   </div>
-   <div class="full">
-    <p>
-     Bir gün renklerle dolu bir sanat atölyesine girdik.
-     Ressam bize bir soru sordu: "Sizce beyaz renk her ülkede
-     aynı anlama mı gelir?" Önce bunun çok kolay bir soru
-     olduğunu düşündük. Fakat cevap sandığımız kadar basit değildi.
-    </p>
-    <p>
-     Ressam, bazı Batı ülkelerinde beyazın düğünlerde saflık
-     ve temizliği temsil ettiğini anlattı. Bazı Doğu Asya
-     kültürlerinde ise beyazın yas ve cenaze törenleriyle
-     ilişkilendirilebildiğini söyledi.
-    </p>
-    <p>
-     Daha sonra kırmızı rengin farklı kültürlerde mutluluk,
-     kutlama, güç veya tehlike gibi anlamlar taşıyabildiğini
-     öğrendik. Sarı renk bazı yerlerde neşe ve güneşi
-     çağrıştırırken başka yerlerde farklı anlamlar taşıyabiliyordu.
-    </p>
-    <p>
-     O gün renklerin yalnızca gözümüzle gördüğümüz şeyler
-     olmadığını anladık. Kültürler, gelenekler ve yaşanmışlıklar
-     renklerin anlamlarını değiştirebiliyordu.
-     Demek ki dünyayı tanımak için bazen renklere bile
-     farklı gözlerle bakmak gerekiyordu.
-    </p>
-   </div>
-   <button onclick="toggleStory(this)">Hikâyeyi Oku →</button>
-  </article>
-
- </div>
-
- <div class="quote">
-  <p>"Hayal gücü, bizi hiç gitmediğimiz yerlere götüren en güzel yolculuktur."</p>
-  <small>— Hayal Atlası Projesi</small>
- </div>
-</section>
-
-<section class="info" id="bilgi">
- <div class="section-title">
-  <small>KÜÇÜK BİR KEŞİF</small>
-  <h2>Projemizden Öğrendiklerimiz</h2>
-  <p>Altı hikâyenin bize anlattığı ortak fikirler</p>
- </div>
- <div class="info-grid">
-  <div class="info-card">
-   <strong>🌎 Kültür</strong>
-   <p>Her ülkenin kendine özgü gelenekleri, yemekleri ve yaşam biçimleri vardır.</p>
-  </div>
-  <div class="info-card">
-   <strong>📚 Tarih</strong>
-   <p>Geçmişi öğrenmek, bugünkü yaşamımızı daha iyi anlamamızı sağlar.</p>
-  </div>
-  <div class="info-card">
-   <strong>💡 Hayal Gücü</strong>
-   <p>Hayal kurmak yeni fikirler üretmemize ve farklı dünyalar keşfetmemize yardımcı olur.</p>
-  </div>
- </div>
-</section>
-
-<section id="quiz">
- <div class="section-title">
-  <small>KENDİNİ DENE</small>
-  <h2>Mini Bilgi Yarışması</h2>
-  <p>Hikâyeleri ne kadar dikkatli okudun?</p>
- </div>
- <div class="quiz">
-  <h3 id="question">1. Soru</h3>
-  <p id="questionText">Nasreddin Hoca hangi ülkeye gitmişti?</p>
-  <div id="answers"></div>
-  <div id="result"></div>
-  <button class="main-btn" id="next" onclick="nextQuestion()" style="display:none;text-align:center">
-   Sonraki Soru →
-  </button>
- </div>
-</section>
-
-<footer>
- <p>✦ HAYAL ATLASI | TÜRKÇE DERSİ PROJESİ ✦</p>
- <p>Hazırlayanlar: <strong>Talha & Yunus Emre</strong></p>
- <p>Hayal ederek öğrendik, yazarak keşfettik.</p>
- <p>© 2026 • Dijital Anlatım Projesi</p>
-</footer>
-
-<button class="back" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Yukarı çık">↑</button>
+   <div class="homehint">Dört matematik uygulamasından birini seç</div>
+  </section>
+  <section id="appView" class="hidden"></section>
+ </main>
+ <div class="homebar"></div>
+</div>
 
 <script>
-function toggleStory(button){
- const card=button.closest(".story");
- card.classList.toggle("open");
- button.textContent=card.classList.contains("open")
-  ?"Hikâyeyi Kapat ↑"
-  :"Hikâyeyi Oku →";
-}
+const $=id=>document.getElementById(id);
 
-const questions=[
- {
-  q:"Nasreddin Hoca hangi ülkeye gitmişti?",
-  a:["Japonya","Mısır","Almanya"],
-  correct:1,
-  explain:"Doğru! Nasreddin Hoca Mısır'daki piramitleri ziyaret etmişti."
+function clock(){
+ let d=new Date();
+ let t=d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+ $("clock").textContent=t;
+ $("statusTime").textContent=t;
+ $("date").textContent=d.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"});
+}
+clock();setInterval(clock,10000);
+
+const units=["km","hm","dam","m","dm","cm","mm"];
+const names={
+ km:"kilometre",hm:"hektometre",dam:"dekametre",
+ m:"metre",dm:"desimetre",cm:"santimetre",mm:"milimetre"
+};
+
+const topics={
+ decimal:{
+  title:"Ondalık Çözümleme",
+  intro:"Ondalık sayılarda virgülün solu tam kısmı, sağı kesir kısmını gösterir. Her rakam bulunduğu basamağa göre farklı bir değere sahiptir.",
+  examples:["24,35 = 20 + 4 + 0,3 + 0,05","6,208 = 6 + 0,2 + 0,008","0,47 = 0,4 + 0,07"]
  },
- {
-  q:"Keloğlan Japonya'da hangi kahramanla tanıştı?",
-  a:["Momotaro","Pinokyo","Kırmızı Başlıklı Kız"],
-  correct:0,
-  explain:"Harika! Keloğlan, Japon masal kahramanı Momotaro ile tanışmıştı."
+ fraction:{
+  title:"Kesir – Bölme İlişkisi",
+  intro:"Kesir çizgisi bölme işlemi anlamına gelir. Payı paydaya böleriz. Örneğin 3/4 = 3 ÷ 4 = 0,75. Payda sıfır olamaz.",
+  examples:["3/4 = 3 ÷ 4 = 0,75","5/2 = 5 ÷ 2 = 2,5","1/5 = 1 ÷ 5 = 0,2"]
  },
- {
-  q:"Renklerin anlamları kültürden kültüre değişebilir mi?",
-  a:["Hayır, asla değişmez","Evet, değişebilir","Sadece mavi değişir"],
-  correct:1,
-  explain:"Tebrikler! Renklerin anlamları farklı kültürlerde değişebilir."
+ percent:{
+  title:"Kesir – Ondalık – Yüzde",
+  intro:"Aynı miktarı kesir, ondalık ve yüzde biçiminde gösterebiliriz. Yüzde, 100 parçadan kaçının alındığını anlatır.",
+  examples:["1/2 = 0,5 = %50","1/4 = 0,25 = %25","3/4 = 0,75 = %75"]
+ },
+ length:{
+  title:"Uzunluk Ölçüleri",
+  intro:"Büyükten küçüğe uzunluk birimleri kilometre, hektometre, dekametre, metre, desimetre, santimetre ve milimetredir. Her basamakta 10 kat değişim vardır.",
+  examples:["1 km = 1.000 m","1 m = 10 dm = 100 cm = 1.000 mm","1 cm = 10 mm"]
  }
-];
+};
 
-let current=0;
-let locked=false;
+const tests={
+ decimal:[
+ ["12,34 çözümlemesi hangisidir?",["10+2+0,3+0,04","1+2+3+4","12+34","10+2+3+4"],0],
+ ["5,6 sayısında 6 hangi basamaktadır?",["Birler","Onda birler","Yüzde birler","Onlar"],1],
+ ["8,09 çözümlemesi hangisidir?",["8+0,9","8+0,09","80+9","8+9"],1],
+ ["3,47 sayısında 4'ün basamak değeri?",["4","0,04","0,4","40"],2],
+ ["0,25 çözümlemesi hangisidir?",["0,2+0,05","2+5","0,2+0,5","0,02+0,5"],0],
+ ["46,3 sayısında 6'nın değeri?",["6","0,6","60","600"],0],
+ ["7,008 sayısında 8 hangi basamakta?",["Onda birler","Yüzde birler","Binde birler","Birler"],2],
+ ["20+4+0,5 hangi sayıdır?",["24,05","24,5","20,45","24,50"],1],
+ ["9,72 sayısında 7'nin değeri?",["7","0,07","0,7","70"],2],
+ ["0,4 hangisine eşittir?",["0,04","0,40","4,0","0,004"],1],
+ ["15,06 çözümlemesi hangisidir?",["10+5+0,06","1+5+6","10+0,5+0,6","15+0,6"],0],
+ ["2,305 sayısında 3 hangi basamakta?",["Onda birler","Yüzde birler","Binde birler","Onlar"],0],
+ ["60+7+0,08 hangi sayıdır?",["67,8","60,78","67,08","607,8"],2],
+ ["4,4 sayısındaki iki 4'ün değerleri?",["4 ve 4","4 ve 0,4","40 ve 4","0,4 ve 0,04"],1],
+ ["0,013 sayısında 1 hangi basamakta?",["Onda birler","Yüzde birler","Binde birler","Birler"],1],
+ ["31,209 çözümlemesi hangisidir?",["30+1+0,2+0,009","3+1+2+9","30+0,1+0,209","31+2+9"],0],
+ ["6+0,07+0,002 hangi sayıdır?",["6,72","6,072","6,0072","6,702"],1],
+ ["82,5 sayısında 8'in değeri?",["8","80","800","0,8"],1],
+ ["1,01 sayısında yüzde birler rakamı?",["1","0","10","01"],0],
+ ["0,9 nasıl okunur?",["Sıfır tam yüzde dokuz","Sıfır tam onda dokuz","Dokuz tam onda sıfır","Sıfır tam binde dokuz"],1],
+ ["13,14 sayısındaki 1'lerin değerleri?",["10 ve 0,1","1 ve 0,01","10 ve 0,01","1 ve 0,1"],0],
+ ["5+0,2+0,03 hangi sayıdır?",["5,23","5,203","5,32","5,023"],0],
+ ["100,04 çözümlemesi?",["100+0,4","10+0,04","100+0,04","100+4"],2],
+ ["9,999 sayısında yüzde birler rakamı?",["9","0","99","1"],0],
+ ["40+2+0,06+0,001 hangi sayıdır?",["42,61","42,061","42,0061","402,061"],1]
+ ],
+ fraction:[
+ ["3/4 bölme olarak hangisidir?",["4÷3","3÷4","3×4","4×3"],1],
+ ["5/2 kaçtır?",["2,5","0,4","3,5","2,2"],0],
+ ["1/4 kaçtır?",["0,4","0,25","0,14","4"],1],
+ ["7/10 hangi ondalıktır?",["0,07","7,0","0,7","0,17"],2],
+ ["2/5 bölme olarak?",["5÷2","2÷5","2×5","5×2"],1],
+ ["6÷3 kesir olarak?",["3/6","6/3","6/2","3/2"],1],
+ ["1/2 kaçtır?",["0,2","0,25","0,5","2"],2],
+ ["9/4 kaçtır?",["2,25","2,4","0,9","4,5"],0],
+ ["3/5 kaçtır?",["0,3","0,6","0,5","1,5"],1],
+ ["8/2 kaçtır?",["2","4","6","8"],1],
+ ["4/5 kaçtır?",["0,8","0,4","1,25","0,45"],0],
+ ["2/3 kesrinde pay hangisidir?",["3","2","5","Çizgi"],1],
+ ["5/8 kesrinde payda hangisidir?",["5","8","13","3"],1],
+ ["10/4 kaçtır?",["2","2,5","4","0,4"],1],
+ ["1/10 kaçtır?",["0,01","0,1","1,0","10"],1],
+ ["12÷3 kaçtır?",["3","4","9","36"],1],
+ ["3/2 hangi işlemdir?",["2÷3","3÷2","3×2","2×3"],1],
+ ["2/4 sadeleşince?",["1/4","1/2","2/2","4/2"],1],
+ ["6/10 sadeleşince?",["3/5","6/5","1/10","2/5"],0],
+ ["Bir bütün kaç tane 1/4 eder?",["2","3","4","5"],2],
+ ["7÷2 kaçtır?",["3,5","2,7","4,5","3,2"],0],
+ ["4/10 ondalık olarak?",["0,04","0,4","4,0","0,14"],1],
+ ["5/5 kaç bütündür?",["0","1","5","10"],1],
+ ["3/6 sadeleşince?",["1/3","1/2","2/3","3/2"],1],
+ ["8 eş parçadan biri?",["8/1","1/8","1/4","8/8"],1]
+ ],
+ percent:[
+ ["1/2 yüzde olarak?",["%25","%50","%75","%10"],1],
+ ["0,25 yüzde olarak?",["%2,5","%25","%250","%0,25"],1],
+ ["%75 kesir olarak?",["1/4","3/4","1/2","7/5"],1],
+ ["1/4 ondalık olarak?",["0,4","0,25","0,75","0,14"],1],
+ ["%10 ondalık olarak?",["1","0,1","0,01","10"],1],
+ ["0,6 yüzde olarak?",["%6","%60","%600","%0,6"],1],
+ ["%40 sadeleşmiş kesir?",["2/5","4/5","1/4","4/10"],0],
+ ["3/5 yüzde olarak?",["%30","%50","%60","%75"],2],
+ ["0,8 kesir olarak?",["8/100","4/5","1/8","8/5"],1],
+ ["%20 ondalık olarak?",["0,02","0,2","2","20"],1],
+ ["1/5 yüzde olarak?",["%5","%10","%20","%50"],2],
+ ["%100 hangi kesirdir?",["1/2","1/4","1 bütün","1/10"],2],
+ ["0,05 yüzde olarak?",["%5","%50","%0,5","%15"],0],
+ ["%30 kesir olarak?",["3/10","3/1000","1/3","30/1"],0],
+ ["2/4 yüzde olarak?",["%20","%25","%50","%75"],2],
+ ["0,125 yüzde olarak?",["%1,25","%12,5","%125","%0,125"],1],
+ ["%5 ondalık olarak?",["0,5","0,05","0,005","5"],1],
+ ["7/10 yüzde olarak?",["%7","%17","%70","%700"],2],
+ ["0,4 kesir olarak?",["2/5","4/100","1/4","4/5"],0],
+ ["%25 kesir olarak?",["1/2","1/4","3/4","1/5"],1],
+ ["%90 ondalık olarak?",["0,09","0,9","9","90"],1],
+ ["3/4 ondalık olarak?",["0,34","0,43","0,75","0,25"],2],
+ ["0,01 yüzde olarak?",["%0,1","%1","%10","%100"],1],
+ ["%80 sadeleşmiş kesir?",["4/5","8/5","1/8","2/5"],0],
+ ["2/5 ondalık olarak?",["0,2","0,4","0,5","0,25"],1]
+ ],
+ length:[
+ ["1 kilometre kaç metredir?",["100","1.000","10.000","10"],1],
+ ["1 metre kaç santimetredir?",["10","100","1.000","1"],1],
+ ["1 santimetre kaç milimetredir?",["100","1","10","1.000"],2],
+ ["1 metre kaç desimetredir?",["10","100","1.000","0,1"],0],
+ ["2 km kaç metredir?",["200","2.000","20.000","20"],1],
+ ["300 cm kaç metredir?",["30","3","0,3","3000"],1],
+ ["5 m kaç mm'dir?",["50","500","5.000","50.000"],2],
+ ["1 hm kaç metredir?",["10","100","1.000","10.000"],1],
+ ["1 dam kaç metredir?",["100","10","1.000","0,1"],1],
+ ["4 m kaç dm'dir?",["4","40","400","0,4"],1],
+ ["70 mm kaç cm'dir?",["700","7","0,7","70"],1],
+ ["3 km kaç hm'dir?",["3","30","300","3000"],1],
+ ["250 cm kaç metredir?",["25","2,5","0,25","2500"],1],
+ ["6 dm kaç cm'dir?",["6","60","600","0,6"],1],
+ ["8 cm kaç mm'dir?",["8","80","800","0,8"],1],
+ ["2 hm kaç dam'dir?",["2","20","200","2000"],1],
+ ["1.500 m kaç km'dir?",["15","1,5","0,15","150"],1],
+ ["90 dm kaç metredir?",["9","90","0,9","900"],0],
+ ["0,5 m kaç cm'dir?",["5","50","500","0,05"],1],
+ ["4.000 mm kaç metredir?",["40","4","400","0,4"],1],
+ ["7 dam kaç metredir?",["70","7","700","0,7"],0],
+ ["120 cm kaç dm'dir?",["1,2","12","1200","0,12"],1],
+ ["5 hm kaç km'dir?",["0,5","5","50","500"],0],
+ ["35 mm kaç cm'dir?",["350","3,5","0,35","35"],1],
+ ["2,5 km kaç metredir?",["250","2.500","25.000","0,25"],1]
+ ]
+};
 
-function loadQuestion(){
- locked=false;
- const q=questions[current];
- document.getElementById("question").textContent=(current+1)+". Soru";
- document.getElementById("questionText").textContent=q.q;
- document.getElementById("result").textContent="";
- document.getElementById("next").style.display="none";
- const answers=document.getElementById("answers");
- answers.innerHTML="";
- q.a.forEach((answer,index)=>{
-  const btn=document.createElement("button");
-  btn.textContent=answer;
-  btn.onclick=()=>checkAnswer(index,btn);
-  answers.appendChild(btn);
- });
+function openApp(id){
+ $("home").classList.add("hidden");
+ $("appView").classList.remove("hidden");
+ renderApp(id);
+ $("screen").scrollTop=0;
+}
+function goHome(){
+ $("appView").classList.add("hidden");
+ $("home").classList.remove("hidden");
+ $("screen").scrollTop=0;
+}
+function header(id){
+ return `<div class="head"><button class="back" onclick="goHome()">‹</button><h1>${topics[id].title}</h1></div>`;
+}
+function renderApp(id){
+ let t=topics[id],extra="";
+ if(id==="decimal")extra=`
+ <div class="card"><h2>🎯 Etkinlik</h2>
+ <p>53,406 sayısını basamaklarına ayır.</p>
+ <input id="decimalInput" placeholder="Örn. 50 + 3 + 0,4 + 0,006">
+ <button class="primary" onclick="checkDecimal()">Kontrol et</button>
+ <div id="decimalFeedback"></div></div>
+ <div class="card"><h2>⚡ Mini oyun</h2>
+ <p>7,32 sayısında 3 rakamının basamak değeri nedir?</p>
+ <input id="decimalGame" placeholder="Cevabın">
+ <button class="primary" onclick="checkText('decimalGame','decimalGameFeedback','0,3')">Kontrol et</button>
+ <div id="decimalGameFeedback"></div></div>`;
+ if(id==="fraction")extra=`
+ <div class="card"><h2>🧮 Bölme yardımcısı</h2>
+ <p>Pay ve paydayı gir. İşlemi adım adım incele.</p>
+ <div class="row"><input id="num" type="number" value="3" placeholder="Pay"><input id="den" type="number" value="4" placeholder="Payda"></div>
+ <button class="primary" onclick="solveFraction()">Adım adım çöz</button><div id="fractionResult"></div></div>
+ <div class="card"><h2>🙋 Bunu yapamadım</h2>
+ <p>Takıldığın bölme işlemini yaz.</p>
+ <input id="divisionInput" placeholder="Örn. 17 ÷ 4">
+ <button class="primary" onclick="solveDivision()">Sorumu açıkla</button><div id="divisionResult"></div></div>
+ <div class="card"><h2>🎮 Mini oyun</h2><p>3/8 bölme olarak nasıl yazılır?</p>
+ <input id="fractionGame" placeholder="Örn. 3 ÷ 8">
+ <button class="primary" onclick="checkText('fractionGame','fractionGameFeedback','3 ÷ 8')">Kontrol et</button><div id="fractionGameFeedback"></div></div>`;
+ if(id==="percent")extra=`
+ <div class="card"><h2>🔄 Matematik dönüştürücü</h2>
+ <p>Bir gösterimi gir, diğer ikisini gör.</p>
+ <select id="convertType" onchange="convertValue()"><option value="fraction">Kesir</option><option value="decimal">Ondalık</option><option value="percent">Yüzde</option></select>
+ <input id="convertInput" value="1/4" oninput="convertValue()">
+ <div class="result" id="convertResult"></div></div>
+ <div class="card"><h2>🧩 Görsel model</h2>
+ <p>Kaydırıcıyı hareket ettirerek yüzdeyi gör.</p>
+ <input type="range" min="0" max="100" value="25" id="visualRange" oninput="drawVisual()">
+ <b id="visualLabel">%25</b><div class="visual" id="visualBar"></div>
+ <p id="visualText" class="small"></p></div>
+ <div class="card"><h2>⚡ Mini oyun</h2><p>%60'ın ondalık gösterimi nedir?</p>
+ <input id="percentGame" placeholder="Cevabın">
+ <button class="primary" onclick="checkText('percentGame','percentGameFeedback','0,6')">Kontrol et</button><div id="percentGameFeedback"></div></div>`;
+ if(id==="length")extra=`
+ <div class="card"><h2>📐 Uzunluk dönüştürücü</h2>
+ <p>Değeri yaz, başlangıç ve hedef birimini seç. Enter'a basabilirsin.</p>
+ <label class="small">Değer</label>
+ <input id="lengthValue" type="number" step="any" value="100" onkeydown="if(event.key==='Enter')convertLength()">
+ <div class="row"><div><label class="small">Başlangıç</label><select id="fromUnit" onchange="convertLength()">${units.map(u=>`<option value="${u}" ${u==="m"?"selected":""}>${u} – ${names[u]}</option>`).join("")}</select></div>
+ <div><label class="small">Hedef</label><select id="toUnit" onchange="convertLength()">${units.map(u=>`<option value="${u}" ${u==="dm"?"selected":""}>${u} – ${names[u]}</option>`).join("")}</select></div></div>
+ <button class="primary" onclick="convertLength()">Dönüştür</button><div id="lengthResult" class="result"></div></div>
+ <div class="card"><h2>🪜 Birim merdiveni</h2>
+ <p>km → hm → dam → m → dm → cm → mm</p>
+ <p>Sağa her adımda 10 ile çarpılır. Sola her adımda 10'a bölünür.</p></div>`;
+ $("appView").innerHTML=header(id)+`
+ <div class="card"><h2>📘 Konu anlatımı</h2><p>${t.intro}</p>
+ <h2>Örnekler</h2>${t.examples.map(x=>`<div class="step">${x}</div>`).join("")}</div>
+ ${extra}
+ <div class="card"><h2>📝 25 Soruluk Test</h2>
+ <p>Her doğru cevap 4 puan. Test sonunda puanını ve doğru cevapları görebilirsin.</p>
+ <button class="primary" onclick="startQuiz('${id}')">Teste başla</button></div>
+ <div id="quizArea"></div>`;
+ if(id==="percent"){convertValue();drawVisual()}
+ if(id==="length")convertLength();
 }
 
-function checkAnswer(index,button){
- if(locked)return;
- locked=true;
- const q=questions[current];
- const result=document.getElementById("result");
- if(index===q.correct){
-  result.textContent="✓ "+q.explain;
+function checkDecimal(){
+ let v=$("decimalInput").value.replace(/\s/g,"").replace(/,/g,".");
+ $("decimalFeedback").innerHTML=(v==="50+3+0.4+0.006"||v==="53.406")
+ ?'<div class="result" style="color:#6ee7b7">Doğru! 53,406 = 50 + 3 + 0,4 + 0,006</div>'
+ :'<div class="result">İpucu: 5 onlar, 3 birler, 4 onda birler ve 6 binde birler basamağındadır.</div>';
+}
+function checkText(input,output,answer){
+ let v=$(input).value.trim().toLowerCase().replace(/\s/g,"").replace(/,/g,".");
+ let a=answer.toLowerCase().replace(/\s/g,"").replace(/,/g,".");
+ $(output).innerHTML=v===a?'<div class="result">Doğru cevap! 🎉</div>':`<div class="result">Tekrar dene. İpucu: ${answer}</div>`;
+}
+function solveFraction(){
+ let n=Number($("num").value),d=Number($("den").value);
+ if(!$("den").value||d===0){$("fractionResult").innerHTML='<div class="result">Payda sıfır olamaz.</div>';return}
+ let v=n/d;
+ $("fractionResult").innerHTML=`<div class="result"><b>${n}/${d} = ${n} ÷ ${d} = ${v}</b>
+ <div class="step">1. Kesir çizgisi bölme anlamına gelir. Pay olan ${n} sayısını paydaya böleriz.</div>
+ <div class="step">2. ${n} ÷ ${d} işleminin sonucu ${v} olur.</div>
+ <div class="step">3. Kontrol: ${d} × ${v} = ${n}. İşlemimiz doğru.</div></div>`;
+}
+function solveDivision(){
+ let raw=$("divisionInput").value.trim().replace(",",".").replace("÷","/");
+ let m=raw.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/);
+ if(!m){$("divisionResult").innerHTML='<div class="result">İşlemi 17 ÷ 4 veya 17/4 biçiminde yaz.</div>';return}
+ let a=Number(m[1]),b=Number(m[2]);
+ if(!b){$("divisionResult").innerHTML='<div class="result">Bir sayı sıfıra bölünemez.</div>';return}
+ let q=a/b,whole=Math.trunc(q),rem=a-whole*b;
+ $("divisionResult").innerHTML=`<div class="result"><b>${a} ÷ ${b} = ${Number(q.toFixed(8))}</b>
+ <div class="step">1. ${a} sayısını ${b} sayısına böleriz.</div>
+ <div class="step">2. Tam sayı bölüm ${whole}. Çünkü ${b} × ${whole} = ${b*whole}.</div>
+ <div class="step">3. Kalan: ${a} − ${b*whole} = ${rem}.</div>
+ <div class="step">4. Kalan varsa ondalık basamaklarla bölmeye devam ederiz. Sonuç ${Number(q.toFixed(8))}.</div></div>`;
+}
+function decimalFraction(x){
+ if(Number.isInteger(x))return x+"/1";
+ let sign=x<0?-1:1;x=Math.abs(x);
+ let bestN=0,bestD=1,bestErr=Infinity;
+ for(let d=1;d<=1000;d++){
+  let n=Math.round(x*d),err=Math.abs(x-n/d);
+  if(err<bestErr){bestErr=err;bestN=n;bestD=d}
+  if(err<1e-10)break;
+ }
+ let gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(bestN,bestD);
+ return (sign*bestN/g)+"/"+(bestD/g);
+}
+function convertValue(){
+ let type=$("convertType").value,raw=$("convertInput").value.trim().replace(",",".");
+ let dec;
+ if(type==="fraction"){
+  let m=raw.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
+  if(!m||Number(m[2])===0){$("convertResult").textContent="Kesri 3/4 gibi yaz. Payda sıfır olamaz.";return}
+  dec=Number(m[1])/Number(m[2]);
  }else{
-  result.textContent="✗ Doğru cevap: "+q.a[q.correct];
+  dec=Number(raw);
+  if(!raw||!Number.isFinite(dec)){$("convertResult").textContent="Geçerli bir sayı gir.";return}
+  if(type==="percent")dec/=100;
  }
- document.querySelectorAll("#answers button").forEach((b,i)=>{
-  b.disabled=true;
-  if(i===q.correct)b.style.background="#166534";
- });
- document.getElementById("next").style.display="block";
- document.getElementById("next").textContent=
-  current===questions.length-1?"Yarışmayı Bitir ✓":"Sonraki Soru →";
+ $("convertResult").innerHTML=`<b>${decimalFraction(dec)} = ${dec} = %${Number((dec*100).toFixed(6))}</b><p>Yüzdeye geçmek için ondalık sayıyı 100 ile çarparız.</p>`;
+}
+function drawVisual(){
+ let v=Number($("visualRange").value);
+ $("visualLabel").textContent="%"+v;
+ $("visualText").textContent=`100 parçanın ${v} tanesi boyalı.`;
+ $("visualBar").innerHTML=Array.from({length:100},(_,i)=>`<span class="${i<v?"on":""}"></span>`).join("");
+}
+function convertLength(){
+ if(!$("lengthValue"))return;
+ let val=Number($("lengthValue").value),from=$("fromUnit").value,to=$("toUnit").value;
+ if(!$("lengthValue").value||!Number.isFinite(val)){$("lengthResult").textContent="Geçerli bir değer gir.";return}
+ let diff=units.indexOf(from)-units.indexOf(to);
+ let result=val*Math.pow(10,diff);
+ let fmt=n=>Number(n.toPrecision(10)).toLocaleString("tr-TR");
+ let steps=Math.abs(diff);
+ $("lengthResult").innerHTML=`<b>${fmt(val)} ${from} = ${fmt(result)} ${to}</b>
+ <div class="step">${steps} basamak ${diff>0?"büyük":"küçük"} birime geçtin.</div>
+ <div class="step">${steps===0?"Birim aynı, değer değişmez.":diff>0?`${steps} adım küçüğe gittik. Her adımda 10 ile çarptık.`:`${steps} adım büyüğe gittik. Her adımda 10'a böldük.`}</div>`;
 }
 
-function nextQuestion(){
- current++;
- if(current>=questions.length){
-  document.getElementById("question").textContent="Yarışma Tamamlandı! 🎉";
-  document.getElementById("questionText").textContent=
-   "Hayal Atlası'nı keşfettiğin için teşekkürler!";
-  document.getElementById("answers").innerHTML="";
-  document.getElementById("result").textContent=
-   "Bilgi yolculuğumuz burada sona erdi. Yeni hikâyelerde görüşmek üzere!";
-  document.getElementById("next").style.display="none";
-  return;
- }
- loadQuestion();
+let quizId,index,answers;
+function startQuiz(id){quizId=id;index=0;answers=Array(25).fill(null);showQuestion();$("quizArea").scrollIntoView({behavior:"smooth"})}
+function showQuestion(){
+ let q=tests[quizId][index];
+ $("quizArea").innerHTML=`<div class="card">
+ <div class="small">Soru ${index+1} / 25</div>
+ <div class="progress"><div style="width:${index*4}%"></div></div>
+ <div class="quiz">${q[0]}</div>
+ <div class="answers">${q[1].map((a,i)=>`<button class="answer ${answers[index]===i?"selected":""}" onclick="choose(${i})">${"ABCD"[i]}) ${a}</button>`).join("")}</div>
+ <div class="row" style="margin-top:14px">
+ <button class="secondary" onclick="previous()" ${index===0?"disabled":""}>Geri</button>
+ <button class="primary" onclick="next()">${index===24?"Testi bitir":"Sonraki →"}</button>
+ </div><p class="small">Cevap seçmeden de ilerleyebilirsin.</p></div>`;
 }
-loadQuestion();
+function choose(i){answers[index]=i;showQuestion()}
+function previous(){if(index>0){index--;showQuestion()}}
+function next(){if(index<24){index++;showQuestion()}else finish()}
+function finish(){
+ let qs=tests[quizId],correct=0;
+ qs.forEach((q,i)=>{if(answers[i]===q[2])correct++});
+ $("quizArea").innerHTML=`<div class="card"><h2>🏁 Test tamamlandı!</h2>
+ <div style="font-size:42px;color:#a78bfa;font-weight:bold">${correct*4}/100</div>
+ <p>${correct} doğru · ${25-correct} yanlış veya boş</p>
+ <div class="progress"><div style="width:${correct*4}%"></div></div>
+ <h2>Cevaplarını incele</h2>
+ ${qs.map((q,i)=>`<div class="step"><b>${i+1}. ${q[0]}</b><br>
+ <span style="color:${answers[i]===q[2]?"#6ee7b7":"#fda4af"}">Senin cevabın: ${answers[i]===null?"Boş":q[1][answers[i]]}</span><br>
+ <span style="color:#6ee7b7">Doğru cevap: ${q[1][q[2]]}</span></div>`).join("")}
+ <button class="primary" onclick="startQuiz('${quizId}')">Yeniden çöz</button>
+ <button class="secondary" onclick="goHome()">Ana ekrana dön</button></div>`;
+ $("quizArea").scrollIntoView({behavior:"smooth"});
+}
 </script>
 </body>
 </html>
